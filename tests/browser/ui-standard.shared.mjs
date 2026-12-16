@@ -11,7 +11,7 @@ const AUDIT = String.raw`
   const lum = (c) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const bgOf = (el) => { const layers = []; for (let e = el; e; e = e.parentElement) { const bg = parse(view.getComputedStyle(e).backgroundColor); if (bg.a > 0) layers.push(bg); if (bg.a === 1) break; } let base = parse(view.getComputedStyle(root.ownerDocument.body).backgroundColor); if (base.a < 1) base = over(base, { r: 255, g: 255, b: 255, a: 1 }); for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base); return base; };
-  const shown = (e) => { const cs = view.getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity !== 0 && e.getClientRects().length > 0; };
+  const shown = (e) => { const cs = view.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(); /* screen-reader-only text (1px, clipped) is not seen, so it has no contrast to measure */ return !(r.width <= 1 && r.height <= 1 && cs.overflow === 'hidden'); };
   const bad = [], small = [], short = [], seen = new Set(); let n = 0, controls = 0;
   for (const e of root.querySelectorAll('*')) {
     if (e.closest('svg') || e.closest('[hidden]') || !shown(e)) continue;

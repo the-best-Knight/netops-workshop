@@ -34,7 +34,7 @@ for (const [w, h] of [[1500, 950], [900, 800], [420, 800]]) {
         const nx = await key('ArrowDown'); if (!nx || !nx.id || nx.id === prev.id) break;
         const c = layout.find((x) => x.id === nx.id); steps++; if (!(c.top > prev.top)) sideways++; prev = c; seen.push(c.id);
       }
-      S.ok(`${w}: Down through the column at x=${col} only ever moves to a lower row (${steps} steps)`, sideways === 0 && steps >= 3, { sideways, steps, seen });
+      S.ok(`${w}: Down through the column at x=${col} only ever moves to a lower row (${steps} steps)`, sideways === 0 && steps >= colCards.length - 1, { sideways, steps, seen, cards: colCards.length });
       const expected = colCards.map((c) => c.id);
       S.ok(`${w}: Down through the column at x=${col} visits every card in it, in order`, expected.every((id) => seen.includes(id)) && expected.map((id) => seen.indexOf(id)).every((v, i, a) => i === 0 || v > a[i - 1]), { expected, seen });
     }
@@ -51,8 +51,12 @@ for (const [w, h] of [[1500, 950], [900, 800], [420, 800]]) {
     at = await key('ArrowUp'); S.ok(`${w}: single column, Up goes back`, at.id === first.id, at);
     at = await across('ArrowRight'); S.ok(`${w}: single column, Right does nothing`, at.id === first.id, at);
   }
-  await focusCard(first.id); at = await key('ArrowUp'); S.ok(`${w}: Up from the top row goes to the search box`, at === 'homeSearch', at);
-  at = await key('ArrowDown'); S.ok(`${w}: Down from the empty search box goes to the first card`, at.id === first.id, at);
+  // Up from the top row goes to the Pinned or Recent row when it is showing (it sits between the search box and the cards), otherwise to the search box
+  const quick = await S.ev(`const c = document.querySelector('#quick .chip'); return !!c && c.offsetParent !== null;`);
+  await focusCard(first.id); at = await key('ArrowUp');
+  const onChip = await S.ev(`return document.activeElement === document.querySelector('#quick .chip');`);
+  S.ok(`${w}: Up from the top row goes to ${quick ? 'the first Pinned or Recent chip' : 'the search box'}`, quick ? onChip : at === 'homeSearch', at);
+  at = await key('ArrowDown'); S.ok(`${w}: Down from ${quick ? 'that chip' : 'the empty search box'} goes to the first card`, at.id === first.id, at);
   await focusCard(first.id); at = await key('End'); S.ok(`${w}: End goes to the last card`, at.id === last.id, at);
   at = await key('Home'); S.ok(`${w}: Home goes to the first card`, at.id === first.id, at);
   await focusCard(last.id); at = await key('ArrowDown'); S.ok(`${w}: Down on the last card stays put`, at.id === last.id, at);

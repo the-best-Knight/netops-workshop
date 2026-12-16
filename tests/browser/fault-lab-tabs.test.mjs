@@ -10,7 +10,7 @@ const B = (await send('browsingContext.create', { type: 'tab' })).context;
 await goto(B, KIT + '#fault-lab'); await wait(2500);
 const inB = async (code) => JSON.parse(await evalIn(B, `(async () => { const f = document.querySelector('iframe'), d = f.contentDocument, w = f.contentWindow; ${code} })().then(JSON.stringify)`));
 const done = (id) => `w.eval('progress["${id}"] = { completed: true, changes: 2, hints: 0, rev: (LEVELS.find(function(l) { return String(l.id) === "${id}"; }) || {}).rev || 1 }; saveProgress(); updateOverall();'); return d.getElementById('sbOverall').textContent;`;
-const stored = () => S.ev(`return { p: JSON.parse(localStorage.getItem('nfl_progress2') || '{}'), v: localStorage.getItem('nfl_vendor') };`);
+const stored = () => S.ev(`return { p: JSON.parse(localStorage.getItem('nowNflProgress') || '{}'), v: localStorage.getItem('nowNflVendor') };`);
 
 const a1 = await S.frame(done(1)); const b2 = await inB(done(2));
 const st = await stored();
@@ -33,7 +33,7 @@ const after = await S.frame(`return { overall: d.getElementById('sbOverall').tex
 S.ok('after a reload all three lessons are still done and the vendor is Cisco', /^3 of/.test(after.overall) && /cisco/i.test(after.vendor || ''), after);
 
 // damaged storage must not stop the lab opening
-await S.ev(`localStorage.setItem('nfl_progress2', '{broken'); return 1;`);
+await S.ev(`localStorage.setItem('nowNflProgress', '{broken'); return 1;`);
 await S.load('#fault-lab', 2500);
 const dam = await S.frame(`return { overall: d.getElementById('sbOverall').textContent, cards: d.querySelectorAll('#labGrid .lab-card').length };`);
 S.ok('with unreadable saved progress the lab still opens, with nothing marked done', /^0 of/.test(dam.overall) && dam.cards > 10, dam);
