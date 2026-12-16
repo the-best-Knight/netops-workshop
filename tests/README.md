@@ -1,6 +1,6 @@
 # Tests
 
-Everything here runs against `index.html` itself, so a test checks the code that ships. Nothing is installed: there is no `package.json` and no dependency.
+Everything here runs against `workshop/NetOps_Workshop.html` itself (the current build; the old `index.html` at the top of the repository is no longer tested), so a test checks the code that ships. Nothing is installed: there is no `package.json` and no dependency.
 
 ## Syntax check
 
@@ -8,7 +8,7 @@ Everything here runs against `index.html` itself, so a test checks the code that
 node scripts/check-scripts.mjs
 ```
 
-Parses every script in `index.html`, including the tools embedded in it. It catches the kind of typo that stops a whole tool from starting.
+Parses every script in `workshop/NetOps_Workshop.html`, including the tools embedded in it. It catches the kind of typo that stops a whole tool from starting.
 
 ## Engine tests (Node)
 
@@ -21,7 +21,7 @@ node tests/engine/fuzz.mjs 800   # 800 batches of damaged and mixed-up device ou
 for t in sanitizer configdiff calculator routing switching switchlab pcdiag vsphere dns ping lessons content scriptrepo os9cheat os10native uitokens progress; do node tests/engine/$t.mjs; done
 ```
 
-These run the other tools' own code, taken from `index.html` with no browser: `tests/engine/tool.mjs` cuts a tool's script out, runs it against a stub page, and hands back the functions a test asks for (`__set` and `__get` reach its other variables). Each file is named for its tool and its checks carry the finding ID of the technical review they came from.
+These run the other tools' own code, taken from `workshop/NetOps_Workshop.html` with no browser: `tests/engine/tool.mjs` cuts a tool's script out, puts the shared KitTickets code in front of it as the hub does, runs it against a stub page, and hands back the functions a test asks for (`__set` and `__get` reach its other variables). Each file is named for its tool and its checks carry the finding ID of the technical review they came from.
 
 | File | What it covers |
 | --- | --- |
@@ -38,11 +38,11 @@ These run the other tools' own code, taken from `index.html` with no browser: `t
 | `content` | Wording claims in the README and the reference data, and the Dell OS9 Quick answer links |
 | `os9cheat` | Dell OS9 cheat sheet rows: structure, sources, OS9-not-OS10 syntax, mode order, disrupts flags, documentation addresses, and that Cisco, OS10 and Junos rows and the OS10 Fault Lab are unchanged |
 | `os10native` | Dell OS10 native VLAN: `switchport trunk native vlan` is invalid on OS10, `switchport access vlan` on a trunk sets the untagged VLAN and keeps the trunk, Cheat Sheet rows match, Cisco unchanged, every Extreme incident still solvable on Dell |
-| `uitokens` | Contrast of the shared colours in both themes (4.5:1), the four embedded font files, one UI font and one monospace font, nothing loaded from outside, font-src limited to `data:` |
+| `uitokens` | Contrast of the shared colours in both themes (4.5:1), the two embedded IBM Plex Sans faces (regular and semibold, woff2; code uses the system monospace stack), nothing loaded from outside, font-src limited to `data:` |
 | `pcdiag` | Switch Lab PCs as Windows hosts: `ipconfig`, `route print`, `ping` and `tracert` from each PC's own state, a `C:\>` prompt, `traceroute` and switch commands not recognized, read-only addressing, a router with no route answering Destination net unreachable (Cisco), and ping and tracert agreeing for every PC, target and lab, guided and Extreme, with faults added |
 | `progress` | Switch Lab lesson progress and extreme-level progress with two tabs open: both tabs' lessons are kept, the Cisco/Dell choice is not overwritten, damaged or old saved data is handled, rapid saves lose nothing |
 
-`tests/engine/load.mjs` cuts the engine out of `index.html` (it is the part of the Topology Builder's script before the drawing code) and runs it with no browser. The inputs are in `tests/fixtures/`: realistic Cisco, Dell, Palo Alto, ESXi, Linux and Windows output written for the tests. The Windows output follows the layout of the real commands but is not captured from a machine.
+`tests/engine/load.mjs` cuts the engine out of `workshop/NetOps_Workshop.html` (it is the part of the Topology Builder's script before the drawing code) and runs it with no browser. The inputs are in `tests/fixtures/`: realistic Cisco, Dell, Palo Alto, ESXi, Linux and Windows output written for the tests. The Windows output follows the layout of the real commands but is not captured from a machine.
 
 ## Browser tests (headless Firefox)
 

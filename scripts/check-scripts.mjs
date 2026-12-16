@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const file = process.argv[2] || new URL("../index.html", import.meta.url).pathname;
+const file = process.argv[2] || new URL("../workshop/NetOps_Workshop.html", import.meta.url).pathname;
 const html = readFileSync(file, "utf8");
 
 // Embedded tools: <script type="text/plain" id="src-...">...</script>, with

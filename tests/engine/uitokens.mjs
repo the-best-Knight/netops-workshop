@@ -26,10 +26,11 @@ test('the radius scale is 8 small, 10 code, 12 controls, 16 cards', () => ok(/--
 test('the Topology Builder row radius comes from the token', () => ok(/e\.style\.borderRadius = "var\(--kit-r, 12px\)"/.test(html), 'js rule'));
 
 console.log('Fonts');
-test('one UI font and one monospace font are embedded, four faces in all, as woff2', () => {
-  ok((fonts.match(/@font-face/g) || []).length === 4, 'face count');
-  ok((fonts.match(/data:font\/woff2;base64,/g) || []).length === 4, 'not all woff2 data');
-  ok(/"IBM Plex Sans"/.test(fonts) && /"IBM Plex Mono"/.test(fonts), 'families');
+// 2.1.0x1 dropped the embedded faces; 2.3.0 put back IBM Plex Sans 400 and 600 (the budget-app design). Code uses the system monospace stack.
+test('one UI font is embedded, IBM Plex Sans regular and semibold, as woff2', () => {
+  ok((fonts.match(/@font-face/g) || []).length === 2, 'face count');
+  ok((fonts.match(/data:font\/woff2;base64,/g) || []).length === 2, 'not all woff2 data');
+  ok((fonts.match(/font-family:"IBM Plex Sans"/g) || []).length === 2 && /font-weight:400/.test(fonts) && /font-weight:600/.test(fonts), 'families and weights');
 });
 test('every font file is a real woff2 (wOF2 header)', () => {
   for (const m of fonts.matchAll(/base64,([A-Za-z0-9+/=]+)\)/g)) ok(Buffer.from(m[1], 'base64').subarray(0, 4).toString('latin1') === 'wOF2', 'header');
@@ -38,7 +39,7 @@ test('the stacks keep real system fallbacks', () => {
   ok(/--kit-sans:\s*"IBM Plex Sans", ui-sans-serif, system-ui/.test(base) && /sans-serif;/.test(base), 'sans fallback');
   ok(/--kit-mono:\s*"IBM Plex Mono", ui-monospace[^;]*monospace;/.test(base), 'mono fallback');
 });
-test('the font size is paid for once: the font data is not inside the shared CSS or any tool', () => ok(!/data:font\//.test(base) && (html.match(/data:font\/woff2/g) || []).length === 4, 'duplicated'));
+test('the font size is paid for once: the font data is not inside the shared CSS or any tool', () => ok(!/data:font\//.test(base) && (html.match(/data:font\/woff2/g) || []).length === 2, 'duplicated'));
 test('the licence note ships next to the code', () => ok(/SIL Open Font License/.test(fonts), 'no licence line'));
 
 console.log('Offline');

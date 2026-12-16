@@ -268,7 +268,13 @@ test('spanning-tree vlan N priority sets the bridge priority on Cisco and reject
   run('end'); const st = run('show spanning-tree vlan 10'); ok(/4106/.test(st) && /priority 4096/.test(st), st);
   run('configure terminal'); ok(/does not exist/.test(run('spanning-tree vlan 77 priority 4096')), 'unknown VLAN');
 });
-test('spanning-tree vlan N priority on Dell is checked, then noted as not changing the view', () => { l3('dell'); const ok1 = run('spanning-tree vlan 10 priority 4096'); ok(NOTE.test(ok1) || /does not change/.test(ok1), ok1); ok(/multiple of 4096/.test(run('spanning-tree vlan 10 priority 100')), 'dell increments'); });
+// Since 2.3.2 the Dell priority is simulated (lesson 22 needs it), so like OS10 it prints nothing and changes the bridge priority.
+test('spanning-tree vlan N priority on Dell is checked, takes effect silently, and shows in show spanning-tree', () => {
+  l3('dell'); const echo = run('spanning-tree vlan 10 priority 4096').split('\n').slice(1).join('\n').trim();
+  ok(!echo && !SYNTAX.test(echo) && !NOTE.test(echo), 'a valid priority prints nothing: ' + echo);
+  ok(/multiple of 4096/.test(run('spanning-tree vlan 10 priority 100')), 'dell increments');
+  run('end'); const t = run('show spanning-tree vlan 10'); ok(/Bridge ID\s+Priority 4106/.test(t), t);
+});
 test('numbered access lists: recognised on Cisco and not simulated; bad numbers and words stay errors; Dell has none', () => {
   l3('cisco'); const out = run('access-list 101 permit tcp any any eq www'); ok(NOTE.test(out) && /ip access-list extended/.test(out) && !SYNTAX.test(out), out);
   ok(NOTE.test(run('access-list 10 permit any')) && NOTE.test(run('access-list 1300 deny any')), 'standard numbers');

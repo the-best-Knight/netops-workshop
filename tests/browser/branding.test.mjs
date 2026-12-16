@@ -7,13 +7,13 @@ const banned = new RegExp(BANNED.map((w) => w.replace(/ /g, '\\s*')).join('|'), 
 
 // the file itself, everything it ships with, and its screenshots' names
 const root = new URL('../../', import.meta.url);
-const files = ['index.html', 'README.md', 'CHANGELOG.md'];
+const KIT_PATH = 'workshop/NetOps_Workshop.html', files = [KIT_PATH, 'README.md', 'CHANGELOG.md'];
 const S = await session();
 for (const f of files) {
   let text = ''; try { text = readFileSync(new URL(f, root), 'utf8'); } catch { continue; }
   S.ok(`${f} has none of the banned words`, !banned.test(text), f);
 }
-S.ok('the page icon is the only embedded image (one data: PNG)', (readFileSync(new URL('index.html', root), 'utf8').match(/data:image\/(?:png|jpeg|gif|webp);base64,/g) || []).length === 1, 'count');
+S.ok('the page icon is the only embedded image (one data: PNG)', (readFileSync(new URL(KIT_PATH, root), 'utf8').match(/data:image\/(?:png|jpeg|gif|webp);base64,/g) || []).length === 1, 'count');
 
 await S.load('', 1500);
 const hub = await S.ev(`const i = document.getElementById('kitLogo'), r = i.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), w: r.width, nat: i.naturalWidth, same: i.src === document.getElementById('kitIcon').href };`);
