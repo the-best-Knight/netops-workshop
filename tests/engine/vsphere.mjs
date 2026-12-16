@@ -11,7 +11,9 @@ const lastToast = () => toasts[toasts.length - 1] || '';
 
 console.log('VS-01 memory admission is declared as a fully-reserved model');
 test('power-on refusal names the simplification and the real-vSphere difference', () => {
-  const s = fresh(), v = Object.values(s.vms).find((x) => x.power === 'off'), h = s.hosts[v.host]; h.memUsedGB = h.memGB;
+  const s = fresh(), v = Object.values(s.vms).find((x) => x.power === 'off'), h = s.hosts[v.host];
+  // the host's memory is all reserved by its running VMs (the simulator counts a running VM's whole memory as reserved)
+  h.memGB = h.vms.reduce((t, id) => t + (s.vms[id].power === 'on' ? s.vms[id].memGB : 0), 0);
   T.powerOnVm(v.id); eq(v.power, 'off'); ok(/fully memory-reserved/.test(lastToast()) && /overcommit/.test(lastToast()), lastToast());
 });
 

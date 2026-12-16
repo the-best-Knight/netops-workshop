@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const dir = dirname(fileURLToPath(import.meta.url));
-export const KIT_FILE = process.env.KIT_FILE || join(dir, '../../index.html');
+export const KIT_FILE = process.env.KIT_FILE || join(dir, '../../workshop/NetOps_Workshop.html');
 
 let cached = null;
 export function source() {

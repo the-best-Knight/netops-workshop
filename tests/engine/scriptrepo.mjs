@@ -6,8 +6,8 @@ let passed = 0;
 async function test(name, fn) { await fn(); passed++; console.log('  ok   ' + name); }
 function boot({ clipboard = 'ok', fallback = false, hash = '' } = {}) {
   const fields = {}, copies = [], removed = [], focused = [], timers = fakeTimers();
-  for (const id of ['scriptBody', 'codeWrap', 'toast', 'btnCopy', 'btnToggle']) fields[id] = {
-    hidden: id === 'codeWrap', textContent: '', attrs: {}, handlers: {}, classes: new Set(),
+  for (const id of ['scriptBody', 'codeWrap', 'toast', 'btnCopy', 'btnToggle', 'scriptBodyRhel', 'codeWrapRhel', 'btnCopyRhel', 'btnToggleRhel']) fields[id] = {
+    hidden: id.startsWith('codeWrap'), textContent: '', attrs: {}, handlers: {}, classes: new Set(),
     setAttribute(k, v) { this.attrs[k] = v; }, focus() { focused.push(id); },
     addEventListener(k, fn) { this.handlers[k] = fn; },
     classList: { add(k) { fields[id].classes.add(k); }, remove(k) { fields[id].classes.delete(k); } },
@@ -26,11 +26,16 @@ function boot({ clipboard = 'ok', fallback = false, hash = '' } = {}) {
   loadTool('script-repo', [], { document, navigator, location: { hash }, ...timers });
   return { fields, copies, removed, focused, timers, click: async (id) => { fields[id].handlers.click(); await Promise.resolve(); await Promise.resolve(); } };
 }
-const expectedHash = '92030a67b560501c556f542f8cb913b8fda7284a002858de3d528f557e2af0d3';
-await test('displayed script matches the supplied PowerShell payload exactly', () => {
+// Since 2.2.0 the library holds IP Discovery for Windows (Find-IPDevice, PowerShell) and for RHEL (a bash wrapper around Python 3).
+// A change to either script changes its hash here on purpose: update the hash only after reading the script change.
+const expectedHash = '441c4deb7c2986184f609aa93e7398d538c92cd65c81f258560e1a25f5012278';
+const expectedRhelHash = '0c04802bf2b8c60c626040882dceb3c87f5e986530c4b1dfe13731c3ed655828';
+await test('displayed scripts match the supplied Windows and RHEL payloads exactly', () => {
   const { fields } = boot();
   assert.equal(createHash('sha256').update(fields.scriptBody.textContent).digest('hex'), expectedHash);
-  assert.match(fields.scriptBody.textContent, /function Invoke-LabScan/);
+  assert.match(fields.scriptBody.textContent, /function Find-IPDevice/);
+  assert.equal(createHash('sha256').update(fields.scriptBodyRhel.textContent).digest('hex'), expectedRhelHash);
+  assert.match(fields.scriptBodyRhel.textContent, /python3 - <<'LAB_SCAN_PYTHON'/);
 });
 await test('opening the repository never copies or executes a script', () => {
   const b = boot(); assert.deepEqual(b.copies, []); assert.equal(b.fields.codeWrap.hidden, true);

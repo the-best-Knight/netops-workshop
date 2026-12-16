@@ -1,6 +1,6 @@
 // Shared helpers for the browser tests: open the kit in headless Firefox, count checks, print a summary.
 import { connect, topContext, goto, evalIn, setViewport, press, chord, close, logs, shot } from './bidi.mjs';
-export const KIT = process.env.KIT || new URL('../../index.html', import.meta.url).href;
+export const KIT = process.env.KIT || new URL('../../workshop/NetOps_Workshop.html', import.meta.url).href;
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function session({ width = 1500, height = 950 } = {}) {
