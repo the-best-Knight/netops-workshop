@@ -7,7 +7,7 @@ const run = (cmd) => S.frame(`d.getElementById('consoleOut').innerHTML = ''; w.r
 const ping = async (from, ip) => { await run('select ' + from); const o = await run('ping ' + ip); return /Success rate is 100 percent|, 0% packet loss|Lost = 0 \(0% loss\)/.test(o) && !/Destination (host|net) unreachable|Request timed out/.test(o) ? 'ok' : /Success rate is 0 percent|100% packet loss|100% loss|unreachable|General failure/i.test(o) ? 'fail' : o; };
 
 const m = await S.frame(`const cards = [...d.querySelectorAll('#labGrid .lab-card')]; const free = d.querySelector('#labGrid .lab-card.free'); return { cards: cards.length, total: d.getElementById('statTotal').textContent, free: !!free, last: cards[cards.length - 1] === free, text: free ? free.textContent.replace(/\\s+/g, ' ') : '', role: free && free.getAttribute('role'), tab: free && free.tabIndex, locked: free && free.classList.contains('locked'), completed: d.getElementById('statCompleted').textContent };`);
-S.ok('the lab list has the numbered labs plus a Free practice card at the end', m.cards > Number(m.total) && m.total === '18' && m.free && m.last, m);
+S.ok('the lab list has the numbered labs plus a Free practice card at the end', m.cards > Number(m.total) && m.total === '22' && m.free && m.last, m);
 S.ok('the card is always open, and works from the keyboard', !m.locked && m.role === 'button' && m.tab === 0 && /Always open/.test(m.text), m);
 S.ok('the card says nothing is broken and there is no goal', /Nothing is broken and there is no goal/.test(m.text), m.text);
 
@@ -39,18 +39,18 @@ await run('select SW1'); await run('enable'); await run('conf t'); await run('in
 S.ok('shutting PC-A\'s switch port stops its traffic', (await ping('PC-A', '192.168.10.20')) === 'fail' && (await ping('PC-B', '192.168.20.50')) === 'ok', 1);
 await run('select SW1'); await run('enable'); await run('conf t'); await run('interface ethernet 1/1/3'); await run('no switchport trunk allowed vlan 10'); await run('end');
 S.ok('taking VLAN 10 off the uplink trunk breaks the VLAN 10 traffic that crosses it, but not VLAN 20', (await ping('PC-B', '192.168.20.50')) === 'fail' && (await ping('PC-C', '192.168.20.50')) === 'ok', [await ping('PC-B', '192.168.20.50'), await ping('PC-C', '192.168.20.50')]);
-const afterBreak = await S.frame(`return { success: d.getElementById('successModal').classList.contains('show'), quiz: d.getElementById('quizModal').classList.contains('show'), met: d.getElementById('problemBanner').classList.contains('met') || d.getElementById('problemBanner').classList.contains('solved') };`);
+const afterBreak = await S.frame(`return { success: !!d.querySelector('#successModal.show, .modal.show.success'), quiz: d.getElementById('quizModal').classList.contains('show'), met: d.getElementById('problemBanner').classList.contains('met') || d.getElementById('problemBanner').classList.contains('solved') };`);
 S.ok('changes never produce a "goal met", a quiz or a success screen', !afterBreak.success && !afterBreak.quiz && !afterBreak.met, afterBreak);
 await S.frame(`w.confirm = () => true; d.getElementById('btnResetLab').click(); await new Promise(r => setTimeout(r, 500)); return 1;`);
 S.ok('Reset Lab puts everything back (PC-A reaches PC-B and Server-1 again)', (await ping('PC-A', '192.168.10.20')) === 'ok' && (await ping('PC-A', '192.168.20.50')) === 'ok', 1);
 S.ok('Reset Lab is worded for free practice', await S.frame(`let msg = ''; w.confirm = (m) => { msg = m; return false; }; d.getElementById('btnResetLab').click(); return /working state/.test(msg);`), 1);
 
 // progress is untouched, and the numbered labs still behave
-const prog = await S.frame(`return { stored: w.localStorage.getItem('nfl_progress'), completed: d.getElementById('statCompleted').textContent };`);
+const prog = await S.frame(`return { stored: w.localStorage.getItem('nowNflProgress'), completed: d.getElementById('statCompleted').textContent };`);
 S.ok('free practice never records progress', (prog.stored === null || !/free/.test(prog.stored)) && prog.completed === '0', prog);
 await S.frame(`d.getElementById('btnBackToManager').click(); await new Promise(r => setTimeout(r, 400)); w.startLab(1); await new Promise(r => setTimeout(r, 600)); return 1;`);
 const lab1 = await S.frame(`const vis = (id) => { const e = d.getElementById(id); return !!e && e.getClientRects().length > 0 && w.getComputedStyle(e).display !== 'none' && w.getComputedStyle(e).visibility !== 'hidden'; }; return { check: vis('btnCheckGoal'), hint: vis('btnHint'), level: d.getElementById('sbLevel').textContent, goal: d.getElementById('problemGoal').textContent, issue: d.getElementById('problemIssue').textContent };`);
-S.ok('Lab 1 still shows Check Goal, Hint, its goal text and "Ticket 1 of 6"', lab1.check && lab1.hint && lab1.level === 'Ticket 1 of 6' && /^Goal: /.test(lab1.goal), lab1);
+S.ok('Lab 1 still shows Check Goal, Hint, its goal text and "Ticket 1 of 7"', lab1.check && lab1.hint && lab1.level === 'Ticket 1 of 7' && /^Goal: /.test(lab1.goal), lab1);
 const solved = await S.frame(`w.runConsoleCommand('select SW1'); w.runConsoleCommand('enable'); w.runConsoleCommand('conf t'); w.runConsoleCommand('interface ethernet 1/1/1'); w.runConsoleCommand('no shutdown'); w.runConsoleCommand('end'); w.runConsoleCommand('select PC-A'); w.runConsoleCommand('ping 192.168.10.20'); await new Promise(r => setTimeout(r, 2500)); d.getElementById('btnCheckGoal').click(); await new Promise(r => setTimeout(r, 1200)); return { quiz: d.getElementById('quizModal').classList.contains('show'), met: d.getElementById('problemBanner').classList.contains('met') };`);
 S.ok('Lab 1 is still solved the normal way (goal met, run the test, Verify, then the quiz appears)', solved.met && solved.quiz, solved);
 S.finish();

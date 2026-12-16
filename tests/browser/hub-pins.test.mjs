@@ -4,19 +4,19 @@ import { session } from './lib.mjs';
 const S = await session();
 const active = () => S.ev(`const a = document.activeElement; const c = a && a.closest && a.closest('.card'); return { id: c ? c.dataset.id : null, cls: a ? a.className : '', tag: a ? a.tagName : '', hs: a ? a.id : '' };`);
 const focusCard = (id, part = '.card-title') => S.ev(`document.querySelector('.card[data-id="${id}"] ${part}').focus(); return 1;`);
-const pinned = () => S.ev(`return JSON.parse(localStorage.getItem('itSkillsKitPins') || '[]');`);
+const pinned = () => S.ev(`return JSON.parse(localStorage.getItem('nowPins') || '[]');`);
 const pressed = (id) => S.ev(`const b = document.querySelector('.card[data-id="${id}"] .pin'); return { on: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') };`);
 
 // --- order: all 13 tools, alphabetical inside Work Tools and Practice
 await S.setViewport(1500, 950); await S.load('', 1500);
 const groups = await S.ev(`const out = []; let cur = null; for (const el of document.getElementById('cardGrid').children) { if (el.classList.contains('group-label')) { cur = { label: el.textContent, titles: [], ids: [] }; out.push(cur); } else if (el.classList.contains('card')) { cur.titles.push(el.querySelector('.card-title').textContent); cur.ids.push(el.dataset.id); } } return out;`);
 const WORK = ['Cheat Sheet', 'Config Compare', 'Connectivity Analyzer', 'Log Sanitizer', 'Network Calculator', 'Network Reference', 'Script Library', 'Topology Builder'];
-const PRACTICE = ['DNS Lab (Domain Name System)', 'Firewall Rules Lab', 'Routing Lab', 'Switch Lab', 'vSphere Sandbox'];
+const PRACTICE = ['DNS Lab (Domain Name System)', 'Firewall Lab', 'Routing Lab', 'Switch Lab', 'vSphere Sandbox'];
 S.ok('two groups: Work Tools and Practice & Training', groups.length === 2 && groups[0].label === 'Work Tools' && /^Practice/.test(groups[1].label), groups.map((g) => g.label));
 S.ok('Work Tools are the eight tools in alphabetical order', JSON.stringify(groups[0].titles) === JSON.stringify(WORK), groups[0].titles);
 S.ok('Practice has the five labs in alphabetical order', JSON.stringify(groups[1].titles) === JSON.stringify(PRACTICE), groups[1].titles);
 S.ok('all 13 tools appear exactly once', new Set([...groups[0].ids, ...groups[1].ids]).size === 13 && groups[0].ids.length + groups[1].ids.length === 13, groups);
-S.ok('tool ids are unchanged', JSON.stringify(groups[0].ids) === JSON.stringify(['practice-ref', 'config-diff', 'ping-analyzer', 'log-sanitizer', 'toolkit', 'osi-ref', 'script-repo', 'topology-builder']) && JSON.stringify(groups[1].ids) === JSON.stringify(['dns-lab', 'firewall-lab', 'routing-lab', 'fault-lab', 'vsphere-sandbox']), groups.map((g) => g.ids));
+S.ok('tool ids are as expected (the Firewall Lab is panos-lab; old firewall-lab pins map to it)', JSON.stringify(groups[0].ids) === JSON.stringify(['practice-ref', 'config-diff', 'ping-analyzer', 'log-sanitizer', 'toolkit', 'osi-ref', 'script-repo', 'topology-builder']) && JSON.stringify(groups[1].ids) === JSON.stringify(['dns-lab', 'panos-lab', 'routing-lab', 'fault-lab', 'vsphere-sandbox']), groups.map((g) => g.ids));
 
 // --- the stars stay in the Tab order
 await focusCard('config-diff'); await S.press('Tab');
@@ -49,7 +49,7 @@ const opened = await S.ev(`return { hash: location.hash.slice(1), ws: !document.
 S.ok('Enter opens the tool that has focus after arrow navigation', opened.ws && opened.hash === at.id, { at, opened });
 
 // --- Ctrl + S pins and unpins the selected card, keeps focus, announces it, leaves the other cards alone
-await S.ev(`localStorage.removeItem('itSkillsKitPins'); return 1;`); await S.load('', 1500);
+await S.ev(`localStorage.removeItem('nowPins'); return 1;`); await S.load('', 1500);
 await focusCard('dns-lab'); await S.chord('s'); await S.wait(250);
 S.ok('Ctrl+S on a selected card pins it', JSON.stringify(await pinned()) === '["dns-lab"]', await pinned());
 let st = await pressed('dns-lab');
@@ -75,6 +75,11 @@ st = await pressed('routing-lab'); S.ok('the pin survives a reload', st.on === '
 await S.ev(`document.querySelector('.card[data-id="toolkit"] .pin').click(); return 1;`); await S.wait(250);
 S.ok('clicking a star still toggles it', JSON.stringify((await pinned()).sort()) === '["routing-lab","toolkit"]', await pinned());
 
+// --- a pin saved under the old Firewall Rules Lab id still shows on the Firewall Lab
+await S.ev(`localStorage.setItem('nowPins', JSON.stringify(['firewall-lab'])); return 1;`); await S.load('', 1500);
+st = await pressed('panos-lab'); S.ok('a pin saved as firewall-lab (the November id) shows on the Firewall Lab', st.on === 'true', st);
+await S.ev(`localStorage.setItem('nowPins', JSON.stringify(['routing-lab', 'toolkit'])); return 1;`);
+
 // --- Ctrl + S is left alone while typing, in a dialog, and inside a tool
 const prevented = (target) => S.ev(`const t = ${target}; if (!t) return 'missing'; t.focus(); const e = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }); t.dispatchEvent(e); return e.defaultPrevented;`);
 await S.load('', 1500); const before = await pinned();
@@ -82,7 +87,7 @@ S.ok('Ctrl+S in the search box is not intercepted', await prevented(`document.ge
 S.ok('Ctrl+S on the page body (no card selected) is not intercepted', await prevented(`document.body`) === false, 1);
 S.ok('Ctrl+S on a card is intercepted', await prevented(`document.querySelector('.card[data-id="dns-lab"] .card-title')`) === true, 1);
 await S.ev(`document.querySelector('.card[data-id="dns-lab"] .card-title').focus(); return 1;`);
-await S.ev(`localStorage.setItem('itSkillsKitPins', JSON.stringify(${JSON.stringify(before)})); return 1;`);
+await S.ev(`localStorage.setItem('nowPins', JSON.stringify(${JSON.stringify(before)})); return 1;`);
 await S.load('#log-sanitizer', 2200);
 const inTool = await S.frame(`const t = d.getElementById('rawInput') || d.querySelector('textarea'); t.focus(); const e = new w.KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }); t.dispatchEvent(e); return e.defaultPrevented;`);
 S.ok('Ctrl+S inside an embedded tool is not intercepted', inTool === false, inTool);

@@ -4,7 +4,7 @@
 import { session, KIT } from './lib.mjs';
 import { send, goto, evalIn } from './bidi.mjs';
 const S = await session();
-const KEY = 'nfl_resume_v1';
+const KEY = 'nowNflResume';
 const open = async () => { await S.load('#fault-lab', 2500); await S.frame(`w.confirm = () => true; return 1;`); };
 const bar = () => S.frame(`const b = d.getElementById('resumeBar'); return { shown: !!b && !b.hidden && b.getClientRects().length > 0, text: b && b.textContent, stored: w.sessionStorage.getItem('${KEY}') };`);
 const lesson1 = async () => S.frame(`d.querySelector('#labGrid .lab-card[data-lesson="1"]').click(); await new Promise(r => setTimeout(r, 700)); w.confirm = () => true; return 1;`);
@@ -25,7 +25,7 @@ await S.frame(`d.getElementById('resumeGo').click(); await new Promise(r => setT
 const r = await S.frame(`return { open: d.getElementById('labWorkspace').classList.contains('active'), issue: d.getElementById('problemIssue').textContent, port: w.eval("JSON.stringify(net.devices.sw1.ifaces['ethernet1/1/1'] || net.devices.sw1.ifaces['Gi0/1'] || {})"), console: d.getElementById('consoleOut').innerText, solved: d.getElementById('problemBanner').classList.contains('solved'), changes: w.eval('changeCount') };`);
 S.ok('Resume opens the same lesson with the switch change back', r.open && /PC-A/.test(r.issue) && !/"admin":"down"/.test(r.port) && r.changes > 0, r);
 S.ok('the console starts empty apart from a note, so no old commands come back', /Resumed where you left off/.test(r.console) && !/show version/.test(r.console), r.console);
-S.ok('a resumed lesson is not finished', !r.solved && !(JSON.parse((await S.frame(`return w.localStorage.getItem('nfl_progress2') || '{}';`)))[1] || {}).completed, r);
+S.ok('a resumed lesson is not finished', !r.solved && !(JSON.parse((await S.frame(`return w.localStorage.getItem('nowNflProgress') || '{}';`)))[1] || {}).completed, r);
 await S.frame(`d.getElementById('btnCheckGoal').click(); await new Promise(r => setTimeout(r, 400)); return 1;`);
 const q = await S.frame(`return { quiz: d.getElementById('quizModal').classList.contains('show'), toast: (d.getElementById('toast') || {}).textContent || d.body.innerText.match(/Run the test[^.]*\\./)?.[0] || '' };`);
 S.ok('Check Goal on the resumed fix still asks for the test first, no question yet', !q.quiz, q);
