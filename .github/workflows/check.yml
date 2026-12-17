@@ -13,11 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Syntax-check every script in index.html
+      - name: Syntax-check every script in workshop/NetOps_Workshop.html
         run: node scripts/check-scripts.mjs
       - name: Engine tests
         run: node tests/engine/suite.mjs
-      - name: Tool tests (sanitizer, config diff, calculator, routing, switching, switch lab, vSphere, DNS, ping, lessons, content, script repository, Dell OS9 cheat sheet, saved progress)
-        run: for t in sanitizer configdiff calculator routing switching switchlab pcdiag vsphere dns ping lessons content scriptrepo os9cheat os10native progress; do node tests/engine/$t.mjs || exit 1; done
+      - name: Tool tests (sanitizer, config diff, calculator, routing, switching, switch lab, vSphere, DNS, ping, lessons, content, script repository, Dell OS9 cheat sheet, saved progress, design tokens)
+        run: for t in sanitizer configdiff calculator routing switching switchlab pcdiag vsphere dns ping lessons content scriptrepo os9cheat os10native progress uitokens; do node tests/engine/$t.mjs || exit 1; done
       - name: Engine fuzz run
         run: node tests/engine/fuzz.mjs 400

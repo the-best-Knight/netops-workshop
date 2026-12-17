@@ -9,9 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Call Cloudflare Pages deploy hook
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
         run: |
-          if [ -z "${{ secrets.CF_DEPLOY_HOOK_URL }}" ]; then
-            echo "CF_DEPLOY_HOOK_URL secret is not set; skipping." >&2
-            exit 1
+          if [ -z "$CF_DEPLOY_HOOK_URL" ]; then
+            echo "::notice::CF_DEPLOY_HOOK_URL secret is not set, so the site deploy was skipped."
+            exit 0
           fi
-          curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK_URL }}"
+          curl -fsS -X POST "$CF_DEPLOY_HOOK_URL"
