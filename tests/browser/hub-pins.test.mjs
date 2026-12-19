@@ -7,16 +7,16 @@ const focusCard = (id, part = '.card-title') => S.ev(`document.querySelector('.c
 const pinned = () => S.ev(`return JSON.parse(localStorage.getItem('nowPins') || '[]');`);
 const pressed = (id) => S.ev(`const b = document.querySelector('.card[data-id="${id}"] .pin'); return { on: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') };`);
 
-// --- order: all 13 tools, alphabetical inside Work Tools and Practice
+// --- order: all 14 tools, alphabetical inside Work Tools and Practice
 await S.setViewport(1500, 950); await S.load('', 1500);
 const groups = await S.ev(`const out = []; let cur = null; for (const el of document.getElementById('cardGrid').children) { if (el.classList.contains('group-label')) { cur = { label: el.textContent, titles: [], ids: [] }; out.push(cur); } else if (el.classList.contains('card')) { cur.titles.push(el.querySelector('.card-title').textContent); cur.ids.push(el.dataset.id); } } return out;`);
-const WORK = ['Cheat Sheet', 'Config Compare', 'Connectivity Analyzer', 'Log Sanitizer', 'Network Calculator', 'Network Reference', 'Script Library', 'Topology Builder'];
+const WORK = ['Cheat Sheet', 'Config Compare', 'Connectivity Analyzer', 'Log Sanitizer', 'NetOps Scratchpad', 'Network Calculator', 'Network Reference', 'Script Library', 'Topology Builder'];
 const PRACTICE = ['DNS Lab (Domain Name System)', 'Firewall Lab', 'Routing Lab', 'Switch Lab', 'vSphere Sandbox'];
 S.ok('two groups: Work Tools and Practice & Training', groups.length === 2 && groups[0].label === 'Work Tools' && /^Practice/.test(groups[1].label), groups.map((g) => g.label));
-S.ok('Work Tools are the eight tools in alphabetical order', JSON.stringify(groups[0].titles) === JSON.stringify(WORK), groups[0].titles);
+S.ok('Work Tools are the nine tools in alphabetical order', JSON.stringify(groups[0].titles) === JSON.stringify(WORK), groups[0].titles);
 S.ok('Practice has the five labs in alphabetical order', JSON.stringify(groups[1].titles) === JSON.stringify(PRACTICE), groups[1].titles);
-S.ok('all 13 tools appear exactly once', new Set([...groups[0].ids, ...groups[1].ids]).size === 13 && groups[0].ids.length + groups[1].ids.length === 13, groups);
-S.ok('tool ids are as expected (the Firewall Lab is panos-lab; old firewall-lab pins map to it)', JSON.stringify(groups[0].ids) === JSON.stringify(['practice-ref', 'config-diff', 'ping-analyzer', 'log-sanitizer', 'toolkit', 'osi-ref', 'script-repo', 'topology-builder']) && JSON.stringify(groups[1].ids) === JSON.stringify(['dns-lab', 'panos-lab', 'routing-lab', 'fault-lab', 'vsphere-sandbox']), groups.map((g) => g.ids));
+S.ok('all 14 tools appear exactly once', new Set([...groups[0].ids, ...groups[1].ids]).size === 14 && groups[0].ids.length + groups[1].ids.length === 14, groups);
+S.ok('tool ids are as expected (the Firewall Lab is panos-lab; old firewall-lab pins map to it)', JSON.stringify(groups[0].ids) === JSON.stringify(['practice-ref', 'config-diff', 'ping-analyzer', 'log-sanitizer', 'scratchpad', 'toolkit', 'osi-ref', 'script-repo', 'topology-builder']) && JSON.stringify(groups[1].ids) === JSON.stringify(['dns-lab', 'panos-lab', 'routing-lab', 'fault-lab', 'vsphere-sandbox']), groups.map((g) => g.ids));
 
 // --- the stars stay in the Tab order
 await focusCard('config-diff'); await S.press('Tab');

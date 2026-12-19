@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <!--
-    NetOps Workshop 2.4.3. One self-contained HTML file. Bento hub (same-size cards, 2, 3 or 4 a row, short rows offset like bricks).
+    NetOps Workshop 2.5.3. One self-contained HTML file. Bento hub (same-size cards, 2, 3 or 4 a row, short rows offset like bricks).
     No server, no network, no other files.
 
     LAB SHELL (practice labs except vSphere)
@@ -34,6 +34,7 @@
     2. Add {id,cat,hasHeader,title,focus,kw,desc} to TOOLS. kw feeds search. focus is the first field.
     3. Add entries to HELP (is, done, fix) and HELP2 (tips, rel). Add the id to SIM if it is a simulation.
     4. Do not store anything a user typed in localStorage. Settings and progress flags only.
+       Scratchpad notes and Quick Values use page memory (window.__kitScratch). Never storage. Gone on reload.
     5. Open the file, open the tool, check the console is clean, then run the self-tests: click the
        version in the home footer and press Run self-tests, or type kitTests.run() in the console
        (kitTests.run(["NEWID"]) for one tool). The kit-tests block holds the checks that run inside each
@@ -96,6 +97,10 @@
            OS10, prints nothing when it is accepted. Cheat Sheet search: "firewall" is only a platform word in the
            PAN-OS view, and RHEL (and PAN-OS) command text is searched. ALIAS maps the old firewall-lab id (Nov 6
            Firewall Rules Lab) to panos-lab, so old pins, recents and #firewall-lab links still open the Firewall Lab.
+    2.4.4: Help no longer labels practice labs as simulations. Unused simulation toast CSS and no-op removed.
+    2.5.3: Tools match hub type, 38px controls, 1200px work column. 2.5.0: NetOps Scratchpad work tool. Temporary notes and Quick Values live in page memory only (gone on reload).
+           Copy, Find, wrap, optional .txt download. Send a selection to Log Sanitizer or Config Compare in memory, not via the URL.
+           Leaving or reloading the page warns when notes are held; switching tools does not, because the notes stay in this page.
     KIT_DATE is the day this file was last changed. Home footer and Help show both.
     2.0.0     user's file Premium_IT_Skills_Kit (2026-11-17)
     2.1.0x1   drop IBM Plex faces and Continue bar
@@ -923,46 +928,6 @@ html[data-theme=light] .theme-btn .ico-moon,
 html:not([data-theme=light]) .theme-btn .ico-sun {
   display: none;
 }
-.sim-notice {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  transform: translateY(10px);
-  z-index: 95;
-  width: max-content;
-  max-width: min(400px, calc(100vw - 32px));
-  padding: 14px 18px;
-  text-align: left;
-  border-radius: var(--radius-card);
-  border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent);
-  background: var(--surface-2);
-  box-shadow: 0 12px 36px #0006;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity .3s var(--ease),
-    transform .3s var(--ease),
-    visibility 0s linear .3s;
-}
-.sim-notice.is-on {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  transition: opacity .3s var(--ease), transform .3s var(--ease);
-}
-.sim-notice b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--warn);
-}
-.sim-notice span {
-  font-size: 14px;
-  color: var(--text);
-}
 .group-desc {
   grid-column: 1 / -1;
   margin: -4px 0 2px;
@@ -986,14 +951,6 @@ html:not([data-theme=light]) .theme-btn .ico-sun {
   color: var(--text);
   font-size: 14px;
   line-height: 1.5;
-}
-.help-body .help-sim {
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
-  color: var(--text);
-  margin-top: 14px;
 }
 .help-body .keys {
   padding: 0;
@@ -1612,7 +1569,7 @@ try {
       <footer class="footer" aria-label="Kit version">
         <div class="ft-row">
           <p>NetOps Workshop, built by Ian Knight</p>
-          <button type="button" class="ft-ver" id="ftVer" title="What changed in this file">2.4.3</button>
+          <button type="button" class="ft-ver" id="ftVer" title="What changed in this file">2.5.0</button>
           <span class="ft-date" id="kitBuild"></span>
           <span class="ft-off">offline</span>
         </div>
@@ -2100,6 +2057,15 @@ html:root body :is(.chip,.kt-chip,.pill-btn){border-radius:999px!important}
 html:root body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea):focus-visible{box-shadow:0 0 0 4px var(--kit-accent-soft)}
 @media (prefers-reduced-motion: reduce){html:root body .lab-card:not(.locked):hover{translate:none}}
 @media (forced-colors: active){html:root body :is(.panel:not(.sidebar .panel),.lab-card){border-color:CanvasText}}
+/* 2.5.3: desk tools follow the hub. vSphere has no __KIT_BASE__. Topology canvas is not .kt-main/.sp-page. */
+html:root body{font-size:15px!important}
+html:root body :is(.btn,.kt-btn,.pill-btn):not(.sm):not(.icon-only):not(.zoom):not(.dlg-close){min-height:38px!important;padding:8px 16px!important;font-size:13.5px!important;border-radius:var(--kit-r)!important;box-sizing:border-box}
+html:root body :is(.chip,.kt-chip){min-height:38px!important;padding:8px 16px!important;font-size:13.5px!important}
+html:root body .side .tab,html:root body nav.side .tab{min-height:38px!important;padding:8px 16px!important;font-size:14px!important;box-sizing:border-box}
+html:root body .kt-main,html:root body .sp-page,html:root body main.wrap{max-width:1200px!important;margin-inline:auto}
+html:root body .cd-inputs{gap:16px}
+@media (max-width:900px){html:root body .cd-inputs{grid-template-columns:1fr!important}}
+
 </script>
 <script type="text/plain" id="src-log-sanitizer"><!DOCTYPE html>
 <html lang="en">
@@ -53509,6 +53475,478 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
 <\/html>
 </script>
 
+<script type="text/plain" id="src-scratchpad">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<title>NetOps Scratchpad<\/title>
+<link rel="icon" type="image/png" href="__KIT_ICON__">
+<style>
+__KIT_BASE__
+*,*:before,*:after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;background:var(--kit-page);color:var(--kit-text);font-family:var(--kit-sans);display:flex;flex-direction:column}
+.masthead{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;gap:10px 16px!important;min-height:64px!important;padding:10px 20px!important;background:var(--kit-s2)!important;border-bottom:1px solid var(--kit-line)!important}
+.mast-left{display:contents!important}
+.mast-left img,.mast-logo{grid-column:1;grid-row:1;justify-self:start;width:40px;height:40px;border-radius:50%;border:1px solid var(--kit-line2);background:var(--kit-page);object-fit:cover}
+.mast-left>div{grid-column:2;grid-row:1;min-width:0;text-align:center}
+.masthead h1{margin:0;font:650 18px/1.2 var(--kit-sans);letter-spacing:-.01em;color:var(--kit-text)}
+.eyebrow,.sub{display:none}
+.mast-badges,.mast-right{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:8px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+.sp-page{flex:1;display:flex;flex-direction:column;min-height:0;padding:16px 20px 12px;max-width:1400px;width:100%;margin:0 auto}
+.sp-note{margin:0 0 12px;padding:10px 14px;border-radius:var(--kit-r-lg,20px);background:var(--kit-s1);box-shadow:var(--kit-lift);color:var(--kit-text2);font-size:var(--kit-fs-sm,13.5px);max-width:90ch}
+.sp-note strong{color:var(--kit-text);font-weight:650}
+.sp-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.kt-btn{min-height:var(--kit-control,38px);padding:0 14px;border-radius:var(--kit-r,10px);border:1px solid var(--kit-line2);background:transparent;color:var(--kit-text);font:600 13.5px var(--kit-sans);cursor:pointer}
+.kt-btn:hover:not(:disabled){border-color:var(--kit-accent);background:var(--kit-accent-soft)}
+.kt-btn:disabled{color:var(--kit-muted);cursor:default}
+.kt-btn.primary{background:var(--kit-accent);border-color:var(--kit-accent);color:var(--kit-on-accent)}
+.kt-btn.primary:hover:not(:disabled){background:var(--kit-accent-hover);border-color:var(--kit-accent-hover)}
+.kt-btn[aria-pressed="true"]{background:var(--kit-accent-soft);border-color:var(--kit-accent-line);color:var(--kit-text)}
+.kt-btn.quiet{color:var(--kit-text2);font-weight:600}
+.send-wrap{position:relative}
+.send-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:6;min-width:240px;padding:6px;border-radius:var(--kit-r,10px);background:var(--kit-s2);box-shadow:var(--kit-lift-hover);border:1px solid var(--kit-line)}
+.send-menu button{display:block;width:100%;text-align:left;min-height:36px;padding:6px 12px;border:0;border-radius:8px;background:transparent;color:var(--kit-text);font:600 13.5px var(--kit-sans);cursor:pointer}
+.send-menu button:hover{background:var(--kit-accent-soft)}
+.sp-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:var(--kit-r,10px);background:var(--kit-s2);border:1px solid var(--kit-line)}
+.sp-find input[type=search]{flex:1;min-width:160px;min-height:38px;padding:0 12px;border:1px solid var(--kit-line2);border-radius:var(--kit-r,10px);background:var(--kit-well);color:var(--kit-text);font:15px var(--kit-sans)}
+.sp-find input[type=search]:focus{outline:2px solid var(--kit-accent);outline-offset:1px}
+.sp-find-count{color:var(--kit-muted);font-size:13px;min-width:7ch}
+.sp-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:16px;min-height:0}
+@media (max-width:900px){.sp-body{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) auto}}
+.sp-editor{display:flex;flex-direction:column;min-height:0;min-width:0;border-radius:var(--kit-r-lg,20px);background:var(--kit-s1);box-shadow:var(--kit-lift);overflow:hidden}
+#spNotes{flex:1;width:100%;min-height:280px;margin:0;padding:14px 16px;border:0;resize:none;background:var(--kit-well);color:var(--kit-text);font:14.5px/1.5 var(--kit-mono);tab-size:2;white-space:pre-wrap;overflow:auto}
+#spNotes.no-wrap{white-space:pre;overflow-x:auto}
+#spNotes:focus{outline:none;box-shadow:inset 0 0 0 2px var(--kit-accent)}
+.sp-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:6px 14px;border-top:1px solid var(--kit-line);background:var(--kit-s2);color:var(--kit-muted);font-size:12.5px}
+.sp-qv{display:flex;flex-direction:column;min-height:0;border-radius:var(--kit-r-lg,20px);background:var(--kit-s1);box-shadow:var(--kit-lift);padding:14px 14px 12px}
+.sp-qv h2{margin:0 0 4px;font:650 15px/1.3 var(--kit-sans);color:var(--kit-text)}
+.sp-qv-lead{margin:0 0 10px;color:var(--kit-muted);font-size:12.5px}
+.sp-qv-add{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:10px}
+.sp-qv-add input{min-height:38px;padding:0 10px;border:1px solid var(--kit-line2);border-radius:var(--kit-r,10px);background:var(--kit-well);color:var(--kit-text);font:14px var(--kit-sans);min-width:0}
+.sp-qv-add input:focus{outline:2px solid var(--kit-accent);outline-offset:1px}
+.sp-qv-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+.qv-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px;align-items:center}
+.qv-row input{min-height:34px;padding:0 8px;border:1px solid var(--kit-line2);border-radius:8px;background:var(--kit-well);color:var(--kit-text);font:13px var(--kit-sans);min-width:0}
+.qv-row input:focus{outline:2px solid var(--kit-accent);outline-offset:1px}
+.entry-copy{min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--kit-line2);background:transparent;color:var(--kit-text2);font:600 12px var(--kit-sans);cursor:pointer;white-space:nowrap}
+.entry-copy:hover{color:var(--kit-text);border-color:var(--kit-accent)}
+.qv-empty{color:var(--kit-muted);font-size:13px;margin:4px 0 0}
+.toast{position:fixed;right:16px;bottom:16px;z-index:20;max-width:min(420px,calc(100vw - 32px));padding:10px 14px;border-radius:var(--kit-r,10px);background:var(--kit-s3);color:var(--kit-text);box-shadow:var(--kit-lift-hover);font-size:14px}
+.toast[hidden]{display:none!important}
+@media (max-width:900px){.sp-qv-add,.qv-row{grid-template-columns:1fr 1fr}.sp-qv-add .kt-btn,.qv-row .entry-copy{grid-column:1/-1}}
+<\/style>
+<\/head>
+<body>
+<header class="masthead">
+  <div class="mast-left">
+    <img class="mast-logo" src="__KIT_ICON__" width="40" height="40" alt="">
+    <div>
+      <p class="eyebrow">Work tool<\/p>
+      <h1>NetOps Scratchpad<\/h1>
+      <p class="sub">Temporary notes, IPs, and command snippets<\/p>
+    <\/div>
+  <\/div>
+  <div class="mast-right"><\/div>
+<\/header>
+<div class="sp-page">
+  <p class="sp-note" id="spPrivacy"><strong>Temporary to this open page.<\/strong> The workshop doesn't save your notes. Copy what you need before closing. Don't store passwords here.<\/p>
+  <div class="sp-toolbar" role="toolbar" aria-label="Notes">
+    <button type="button" class="kt-btn primary" id="spCopySel">Copy selection<\/button>
+    <button type="button" class="kt-btn" id="spCopyAll">Copy all<\/button>
+    <button type="button" class="kt-btn" id="spFindBtn" aria-controls="spFindBar" aria-expanded="false">Find<\/button>
+    <button type="button" class="kt-btn" id="spWrap" aria-pressed="true">Wrap<\/button>
+    <button type="button" class="kt-btn" id="spClear">Clear<\/button>
+    <button type="button" class="kt-btn quiet" id="spUndoClear" hidden>Undo clear<\/button>
+    <button type="button" class="kt-btn quiet" id="spDownload">Download .txt<\/button>
+    <div class="send-wrap">
+      <button type="button" class="kt-btn" id="spSend" aria-expanded="false" aria-controls="spSendMenu" aria-haspopup="menu">Send selection<\/button>
+      <div class="send-menu" id="spSendMenu" role="menu" hidden>
+        <button type="button" role="menuitem" data-send="log-sanitizer" data-field="">Log Sanitizer<\/button>
+        <button type="button" role="menuitem" data-send="config-diff" data-field="before">Config Compare (Before)<\/button>
+        <button type="button" role="menuitem" data-send="config-diff" data-field="after">Config Compare (After)<\/button>
+      <\/div>
+    <\/div>
+  <\/div>
+  <div class="sp-find" id="spFindBar" hidden>
+    <label class="visually-hidden" for="spFind">Find in notes<\/label>
+    <input id="spFind" type="search" placeholder="Find in notes" autocomplete="off" spellcheck="false">
+    <button type="button" class="kt-btn" id="spFindPrev">Previous<\/button>
+    <button type="button" class="kt-btn" id="spFindNext">Next<\/button>
+    <span class="sp-find-count" id="spFindCount" aria-live="polite"><\/span>
+    <button type="button" class="kt-btn quiet" id="spFindClose">Close<\/button>
+  <\/div>
+  <div class="sp-body">
+    <div class="sp-editor">
+      <label class="visually-hidden" for="spNotes">Notes<\/label>
+      <textarea id="spNotes" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="soft"><\/textarea>
+      <div class="sp-status" id="spStatus">Ln 1, Col 1 · 0 characters<\/div>
+    <\/div>
+    <aside class="sp-qv" aria-labelledby="qvTitle">
+      <h2 id="qvTitle">Quick values<\/h2>
+      <p class="sp-qv-lead">IPs, VLANs, ticket numbers. Not passwords.<\/p>
+      <form class="sp-qv-add" id="qvForm">
+        <label class="visually-hidden" for="qvLabel">Label<\/label>
+        <input id="qvLabel" maxlength="80" placeholder="Label" autocomplete="off" spellcheck="false">
+        <label class="visually-hidden" for="qvValue">Value<\/label>
+        <input id="qvValue" maxlength="240" placeholder="Value" autocomplete="off" spellcheck="false">
+        <button type="submit" class="kt-btn primary" id="qvAdd">Add<\/button>
+      <\/form>
+      <div class="sp-qv-list" id="qvList"><\/div>
+    <\/aside>
+  <\/div>
+<\/div>
+<div class="toast" id="spToast" role="status" aria-live="polite" hidden><\/div>
+<script>
+(function () {
+  "use strict";
+  var notes = document.getElementById("spNotes");
+  var status = document.getElementById("spStatus");
+  var qvList = document.getElementById("qvList");
+  var qvLabel = document.getElementById("qvLabel");
+  var qvValue = document.getElementById("qvValue");
+  var toastEl = document.getElementById("spToast");
+  var findBar = document.getElementById("spFindBar");
+  var findInput = document.getElementById("spFind");
+  var findCount = document.getElementById("spFindCount");
+  var sendMenu = document.getElementById("spSendMenu");
+  var sendBtn = document.getElementById("spSend");
+  var wrapBtn = document.getElementById("spWrap");
+  var undoBtn = document.getElementById("spUndoClear");
+  var toastTimer = 0;
+  var qid = 1;
+  var wrapOn = true;
+  var findFrom = 0;
+  var localMem = { notes: "", values: [] };
+  var clearBackup = null;
+
+  function hubScratch() {
+    try {
+      var p = window.parent;
+      if (p && p !== window) {
+        if (!p.__kitScratch || typeof p.__kitScratch !== "object") p.__kitScratch = { notes: "", values: [] };
+        if (typeof p.__kitScratch.notes !== "string") p.__kitScratch.notes = "";
+        if (!Array.isArray(p.__kitScratch.values)) p.__kitScratch.values = [];
+        return p.__kitScratch;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function mem() {
+    return hubScratch() || localMem;
+  }
+  function persist() {
+    mem().notes = notes.value;
+  }
+  function hasWork() {
+    var m = mem();
+    if (m.notes) return true;
+    var v = m.values || [];
+    for (var i = 0; i < v.length; i++) {
+      if ((v[i].label && String(v[i].label)) || (v[i].value && String(v[i].value))) return true;
+    }
+    return false;
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2400);
+  }
+  function copyFallback(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+  function copyText(text, okMsg) {
+    if (!text) {
+      toast("Nothing to copy.");
+      return;
+    }
+    function fail() {
+      window.prompt("Copy:", text);
+    }
+    var done = function () { toast(okMsg || "Copied"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        copyFallback(text) ? done() : fail();
+      });
+    } else if (copyFallback(text)) {
+      done();
+    } else {
+      fail();
+    }
+  }
+  function selection() {
+    var a = notes.selectionStart, b = notes.selectionEnd;
+    if (a == null || b == null || a === b) return "";
+    return notes.value.slice(Math.min(a, b), Math.max(a, b));
+  }
+  function caretPos() {
+    var t = notes.value, i = notes.selectionStart || 0, line = 1, col = 1, n = 0, k;
+    for (k = 0; k < i; k++) {
+      if (t.charCodeAt(k) === 10) { line++; col = 1; n++; }
+      else col++;
+    }
+    for (; k < t.length; k++) if (t.charCodeAt(k) === 10) n++;
+    var chars = t.length;
+    var extra = "";
+    if (notes.selectionStart !== notes.selectionEnd) extra = " · " + Math.abs(notes.selectionEnd - notes.selectionStart) + " selected";
+    status.textContent = "Ln " + line + ", Col " + col + " · " + chars + " character" + (chars === 1 ? "" : "s") + " · " + (n + 1) + " line" + (n ? "s" : "") + extra;
+  }
+  function renderQv() {
+    var v = mem().values;
+    qvList.textContent = "";
+    if (!v.length) {
+      var p = document.createElement("p");
+      p.className = "qv-empty";
+      p.textContent = "No values yet.";
+      qvList.appendChild(p);
+      return;
+    }
+    v.forEach(function (row) {
+      var wrap = document.createElement("div");
+      wrap.className = "qv-row";
+      var lab = document.createElement("input");
+      lab.value = row.label || "";
+      lab.setAttribute("aria-label", "Label");
+      lab.autocomplete = "off";
+      lab.spellcheck = false;
+      var val = document.createElement("input");
+      val.value = row.value || "";
+      val.setAttribute("aria-label", "Value");
+      val.autocomplete = "off";
+      val.spellcheck = false;
+      lab.addEventListener("input", function () { row.label = lab.value; persist(); });
+      val.addEventListener("input", function () { row.value = val.value; persist(); });
+      var copyB = document.createElement("button");
+      copyB.type = "button";
+      copyB.className = "entry-copy";
+      copyB.textContent = "Copy";
+      copyB.setAttribute("aria-label", "Copy value" + (row.label ? " for " + row.label : ""));
+      copyB.addEventListener("click", function () { copyText(val.value, "Copied"); });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "entry-copy";
+      del.textContent = "Remove";
+      del.addEventListener("click", function () {
+        mem().values = mem().values.filter(function (x) { return x.id !== row.id; });
+        persist();
+        renderQv();
+      });
+      wrap.appendChild(lab);
+      wrap.appendChild(val);
+      wrap.appendChild(copyB);
+      wrap.appendChild(del);
+      qvList.appendChild(wrap);
+    });
+  }
+  function restore() {
+    var m = mem();
+    notes.value = m.notes || "";
+    (m.values || []).forEach(function (row) {
+      if (row && row.id && row.id >= qid) qid = row.id + 1;
+    });
+    renderQv();
+    caretPos();
+  }
+  function setWrap(on) {
+    wrapOn = !!on;
+    notes.wrap = wrapOn ? "soft" : "off";
+    notes.classList.toggle("no-wrap", !wrapOn);
+    wrapBtn.setAttribute("aria-pressed", wrapOn ? "true" : "false");
+  }
+  function openFind(show) {
+    findBar.hidden = !show;
+    document.getElementById("spFindBtn").setAttribute("aria-expanded", show ? "true" : "false");
+    if (show) {
+      findInput.focus();
+      findInput.select();
+      runFind(false);
+    } else notes.focus();
+  }
+  function runFind(back) {
+    var q = findInput.value;
+    findCount.textContent = "";
+    if (!q) return;
+    var t = notes.value;
+    var low = t.toLowerCase();
+    var needle = q.toLowerCase();
+    var start = notes.selectionStart || 0;
+    var i;
+    if (back) {
+      var from = Math.min(start, notes.selectionEnd || start) - 1;
+      i = low.lastIndexOf(needle, from);
+      if (i < 0) i = low.lastIndexOf(needle);
+    } else {
+      var from2 = Math.max(start, notes.selectionEnd || start);
+      if (findFrom === start && notes.selectionEnd - notes.selectionStart === q.length) from2 = start + 1;
+      i = low.indexOf(needle, from2);
+      if (i < 0) i = low.indexOf(needle);
+    }
+    if (i < 0) {
+      findCount.textContent = "No matches";
+      return;
+    }
+    notes.focus();
+    notes.setSelectionRange(i, i + q.length);
+    findFrom = i;
+    var n = 0, seen = 0, p = 0;
+    while ((p = low.indexOf(needle, p)) >= 0) {
+      n++;
+      if (p <= i) seen = n;
+      p += needle.length;
+    }
+    findCount.textContent = seen + " of " + n;
+    caretPos();
+  }
+  function closeSend() {
+    sendMenu.hidden = true;
+    sendBtn.setAttribute("aria-expanded", "false");
+  }
+  function sendSelection(to, field) {
+    var text = selection();
+    if (!text) {
+      toast("Select text first.");
+      closeSend();
+      return;
+    }
+    var hub = null;
+    try { hub = window.parent && window.parent.__kitHub; } catch (e) { hub = null; }
+    if (!hub || typeof hub.sendHandoff !== "function") {
+      toast("Could not open the other tool. Copy the selection instead.");
+      closeSend();
+      return;
+    }
+    closeSend();
+    hub.sendHandoff(to, field || "", text);
+  }
+
+  notes.addEventListener("input", function () { persist(); caretPos(); });
+  notes.addEventListener("keyup", caretPos);
+  notes.addEventListener("click", caretPos);
+  notes.addEventListener("select", caretPos);
+
+  document.getElementById("spCopySel").addEventListener("click", function () {
+    var t = selection();
+    if (!t) toast("Select text first.");
+    else copyText(t, "Copied");
+  });
+  document.getElementById("spCopyAll").addEventListener("click", function () { copyText(notes.value, "Copied"); });
+  document.getElementById("spFindBtn").addEventListener("click", function () { openFind(findBar.hidden); });
+  document.getElementById("spFindClose").addEventListener("click", function () { openFind(false); });
+  document.getElementById("spFindNext").addEventListener("click", function () { runFind(false); });
+  document.getElementById("spFindPrev").addEventListener("click", function () { runFind(true); });
+  findInput.addEventListener("input", function () { runFind(false); });
+  findInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); runFind(e.shiftKey); }
+    else if (e.key === "Escape") { e.preventDefault(); openFind(false); }
+  });
+  wrapBtn.addEventListener("click", function () { setWrap(!wrapOn); });
+  document.getElementById("spClear").addEventListener("click", function () {
+    if (!notes.value) return;
+    if (!window.confirm("Clear all notes? You can Undo clear while this page stays open. The workshop still does not save them.")) return;
+    clearBackup = notes.value;
+    notes.value = "";
+    persist();
+    undoBtn.hidden = false;
+    caretPos();
+    notes.focus();
+  });
+  undoBtn.addEventListener("click", function () {
+    if (clearBackup == null) return;
+    notes.value = clearBackup;
+    clearBackup = null;
+    persist();
+    undoBtn.hidden = true;
+    caretPos();
+    notes.focus();
+  });
+  document.getElementById("spDownload").addEventListener("click", function () {
+    var m = mem();
+    var parts = [m.notes || ""];
+    if (m.values && m.values.length) {
+      parts.push("");
+      parts.push("-- Quick values --");
+      m.values.forEach(function (row) { parts.push((row.label || "") + ": " + (row.value || "")); });
+    }
+    var blob = new Blob([parts.join("\n")], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "netops-scratchpad.txt";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast("Download started. This HTML file was not changed.");
+  });
+  sendBtn.addEventListener("click", function () {
+    var open = sendMenu.hidden;
+    sendMenu.hidden = !open;
+    sendBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  sendMenu.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-send]");
+    if (b) sendSelection(b.getAttribute("data-send"), b.getAttribute("data-field"));
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".send-wrap")) closeSend();
+  });
+  document.getElementById("qvForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var lab = qvLabel.value.replace(/^\s+|\s+$/g, "");
+    var val = qvValue.value.replace(/^\s+|\s+$/g, "");
+    if (!lab && !val) { qvLabel.focus(); return; }
+    mem().values.push({ id: qid++, label: lab, value: val });
+    persist();
+    qvLabel.value = "";
+    qvValue.value = "";
+    renderQv();
+    qvLabel.focus();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var mod = e.ctrlKey && !e.altKey && !e.metaKey;
+    if (mod && (e.key === "f" || e.key === "F")) { e.preventDefault(); openFind(true); return; }
+    if (mod && (e.key === "s" || e.key === "S")) {
+      e.preventDefault();
+      toast("The workshop doesn't save notes. Use Copy or Download.");
+      return;
+    }
+    if (e.key === "Escape" && !findBar.hidden) { e.preventDefault(); openFind(false); }
+  });
+
+  window.__kitUnsaved = function () {
+    try { if (hubScratch()) return ""; } catch (e) {}
+    return hasWork() ? "Leave and discard these notes? The workshop does not save them." : "";
+  };
+
+  restore();
+  setWrap(true);
+  persist();
+})();
+<\/script>
+<\/body>
+<\/html>
+
+</script>
+
 <script type="text/plain" id="kit-tests">
 /* kit-tests: self-tests that run inside one tool page. The hub's runner (kit-tests-run) puts this text
    into a copy of the tool built the same way the hub builds it, in a hidden frame, and calls
@@ -53638,6 +54076,47 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
       var code = txt($("#scriptBody"));
       return [{ t: "IP Discovery script is included", ok: code.indexOf("Find-IPDevice") >= 0 && code.length > 1000, d: code.length + " characters" }];
     },
+    "scratchpad": async function () {
+      var p = null, prev = null;
+      try { p = window.parent; prev = p && p.__kitScratch ? JSON.parse(JSON.stringify(p.__kitScratch)) : null; } catch (e) {}
+      try {
+        if (p) p.__kitScratch = { notes: "", values: [] };
+        var ta = $("#spNotes");
+        if (ta) { ta.value = ""; input(ta, ""); }
+        var out = [];
+        out.push({ t: "Notes field is empty on a fresh open", ok: !!ta && ta.value === "", d: ta ? "len " + ta.value.length : "missing" });
+        out.push({ t: "No sample notes in the editor", ok: !!ta && !ta.placeholder, d: ta ? JSON.stringify(ta.placeholder || "") : "missing" });
+        input(ta, "<b onclick=alert(1)>not html</b> & more");
+        out.push({ t: "Markup stays as text", ok: ta.value.indexOf("<b onclick=alert(1)>not html</b>") === 0, d: ta.value.slice(0, 40) });
+        var leaked = false, where = "";
+        try {
+          function scan(store, name) {
+            for (var i = 0; i < store.length; i++) {
+              var k = store.key(i), v = store.getItem(k) || "";
+              if (/scratch/i.test(k) || v.indexOf("<b onclick=alert(1)>not html</b>") >= 0) { leaked = true; where = name + " " + k; }
+            }
+          }
+          scan(localStorage, "localStorage");
+          scan(sessionStorage, "sessionStorage");
+        } catch (e) {}
+        out.push({ t: "Notes are not written to browser storage", ok: !leaked, d: where || "no storage keys" });
+        var held = p && p.__kitScratch && p.__kitScratch.notes.indexOf("<b onclick=alert(1)>not html</b>") === 0;
+        out.push({ t: "Notes are held in page memory", ok: !!held, d: held ? "parent.__kitScratch" : "missing" });
+        var qvL = $("#qvLabel"), qvV = $("#qvValue"), qvA = $("#qvAdd");
+        if (qvL && qvV && qvA) {
+          qvL.value = "VLAN"; qvV.value = "20";
+          qvA.click();
+          var rowVal = document.querySelector("#qvList input[aria-label='Value']");
+          out.push({ t: "Quick Value row can be added", ok: !!rowVal && rowVal.value === "20", d: rowVal ? rowVal.value : "no row" });
+        } else {
+          out.push({ t: "Quick Value row can be added", ok: false, d: "form missing" });
+        }
+        out.push({ t: "Privacy notice is visible", ok: /doesn.t save your notes/i.test(txt($("#spPrivacy"))), d: txt($("#spPrivacy")).slice(0, 80) });
+        return out;
+      } finally {
+        try { if (p) p.__kitScratch = prev && typeof prev === "object" ? prev : { notes: "", values: [] }; } catch (e) {}
+      }
+    },
     "dns-lab": async function () {
       var n = document.querySelectorAll("#ticketDesk [data-id]").length;
       return [{ t: "Ticket catalog loads", ok: n > 0, d: n + " ticket" + (n === 1 ? "" : "s") + " shown" }];
@@ -53685,7 +54164,51 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
 <script>
 (function() {
   "use strict";
-  var CATS = [{ id: "work", label: "Work Tools", one: "Tool", desc: "Everyday IT utilities and workflows." }, { id: "practice", label: "Practice & Training", one: "Practice lab", desc: "Simulated environments for troubleshooting and skill development." }], TOOLS = [{ id: "log-sanitizer", cat: "work", hasHeader: true, title: "Log Sanitizer", focus: "#rawInput", kw: "censor obfuscate hide sensitive redact mask scrub anonymize sanitize restore dictionary secrets passwords tokens ip addresses hostnames usernames paste ticket vendor case ai chat privacy", desc: "Hide IPs, passwords and usernames in a log before you share it." }, { id: "osi-ref", cat: "work", tag: "Reference", hasHeader: true, data: true, title: "Network Reference", focus: "#q", kw: "osi & network reference tcp ip model osi layer layers protocol protocols port ports device devices lookup arp icmp tcp udp vlan symptoms troubleshoot troubleshooting outage down fix diagnose decision tree no internet slow wifi vpn voip dns wan", desc: "Look up layers, protocols and ports, or find the likely cause of an outage." }, { id: "toolkit", cat: "work", hasHeader: true, title: "Network Calculator", focus: "#ipAddr", kw: "netmask broadcast usable hosts host range subnet ipv6 eui-64 slaac cidr vlsm mask wildcard acl converter binary hex hash checksum bandwidth transfer time supernet summarize overlap conflict ip calculator range split equal subnets prefix table cidr range", desc: "Subnet, IPv6, VLSM, split and ACL wildcard math, plus converters." }, { id: "practice-ref", cat: "work", tag: "Reference", hasHeader: true, data: true, title: "Cheat Sheet", focus: "#sheetSearch", kw: "cheatsheet show running-config get-netipaddress netstat nslookup powershell windows pc ssh test-netconnection ping tracert resolve-dnsname ipconfig cli commands cisco ios dell os10 juniper junos linux vmware esxi powercli show command reference switch ports protocols port numbers terms glossary abbreviations errors messages copy", desc: "Copy-ready commands, plus ports, terms and error messages." }, { id: "config-diff", cat: "work", hasHeader: true, title: "Config Compare", focus: "#cdBefore", kw: "config diff compare files winmerge diff difference changes before after configuration config running startup backup added removed changed", desc: "Compare two configs and see what changed." }, { id: "ping-analyzer", cat: "work", hasHeader: true, title: "Connectivity Analyzer", focus: "#paInput", kw: "ping traceroute analyzer ping traceroute tracert latency packet loss timeout hop rtt trace route analyze output paste mtr pathping winmtr test-netconnection test-connection powershell", desc: "Paste ping, traceroute, mtr or pathping output and spot loss and slow hops." }, { id: "topology-builder", cat: "work", hasHeader: true, title: "Topology Builder", kw: "network topology builder diagram draw network map topology visio drawio draw.io diagrams.net png svg json csv export inventory devices links interfaces vlan mac zones", desc: "Draw a network diagram, or build one from device output. Export PNG, SVG, draw.io, JSON or CSV." }, { id: "script-repo", cat: "work", hasHeader: true, title: "Script Library", focus: "#btnCopy", kw: "script repository powershell script scripts ip discovery find-ipdevice subnet scan used ips free ips arp icmp mac vendor lab ops paste console rhel bash linux", desc: "Copy IP Discovery for Windows PowerShell or RHEL. Paste into your own console; this file does not run the scan." }, { id: "dns-lab", cat: "practice", hasHeader: true, title: "DNS Lab (Domain Name System)", kw: "dns dig nslookup records mx cname ptr srv nxdomain servfail reverse lookup ldap resolver zone simulation practice", desc: "Practice DNS lookups and fix broken zones." }, { id: "routing-lab", cat: "practice", hasHeader: true, title: "Routing Lab", kw: "routing bgp ospf route table longest prefix match path next hop ad metric loop static route add remove simulation practice", desc: "Practice how routers pick a route, and fix routing problems." }, { id: "panos-lab", cat: "practice", hasHeader: true, title: "Firewall Lab", kw: "firewall lab palo alto paloalto pan-os panos pa firewall security policy rulebase rule zone trust untrust dmz commit candidate running test security-policy-match configure app-id application service address object nat session log-end lesson cli beginner practice", desc: "Learn firewalls in short guided lessons, with PAN-OS 11.x style commands on a simulated Palo Alto firewall. Zones, policy, objects, NAT, sessions." }, { id: "fault-lab", cat: "practice", hasHeader: true, title: "Switch Lab", kw: "network fault lab fault lab ccna practice fault troubleshoot lesson easy medium hard lab cisco dell os10 console cli switch vlan trunk lacp stp duplicate ip dns acl access list interactive simulation free practice sandbox", desc: "Fix broken networks from a practice switch console in three paths, Easy, Medium and Hard, or practise freely." }, { id: "vsphere-sandbox", cat: "practice", title: "vSphere Sandbox", kw: "vmware vsphere esxi vcenter vm virtual machine vmotion datastore host cluster snapshot simulation practice", desc: "Practice vSphere tasks in a safe offline copy." }], ALIAS = { troubleshoot: { id: "osi-ref", arg: { tab: "symptoms" } }, "firewall-lab": { id: "panos-lab" } }, SIM = { "dns-lab": 1, "routing-lab": 1, "panos-lab": 1, "fault-lab": 1, "vsphere-sandbox": 1 }, HELP = { "script-repo": {"is": "A library of PowerShell scripts to copy, inspect and run in your own console.", "done": "Copy script puts the complete script on the clipboard. Show code lets you read it first.", "fix": "If copying fails, the code is shown so you can select it and press Ctrl+C. The browser does not execute scripts. IP Discovery sends probes only when you run the copied PowerShell script."}, toolkit: { is: "Subnet, VLSM, supernet, split, range-to-CIDR, conflict, ACL, bandwidth and hash calculators, plus converters and a prefix table.", done: "The answer appears in the panel beside the inputs, and Copy puts it on the clipboard.", fix: "Clear empties the current calculator. A bad address or prefix says what to enter. Nothing is saved or sent anywhere." }, "config-diff": { is: "Compares a before and an after configuration and shows what was added, removed or changed.", done: "The summary at the top counts added, removed and changed lines. Copy results puts the differences on the clipboard.", fix: "Clear empties both boxes. Swap trades them. Nothing is sent anywhere and nothing is saved." }, "ping-analyzer": { is: "Reads pasted ping or traceroute output and summarizes loss, latency and slow or silent hops.", done: "The summary shows the packets, loss and round-trip times, or each hop of the trace, with observations.", fix: "It only reads text you paste and runs nothing. A silent hop is a hint, not proof of a fault." }, "topology-builder": { is: "Draw a network diagram, give each device and cable its details, and export it.", done: "Export, then Diagram file (JSON) saves an encrypted copy that Import, then Open a saved diagram opens again. The PNG, SVG and draw.io files are for documents. The CSV lists are encrypted too; open one in Topology Builder to get the plain CSV for Excel.", fix: "Undo and Redo work (Ctrl + Z, add Shift to redo), and Clear all can be undone. You are asked before leaving a diagram you have not exported. Nothing is saved automatically unless you turn on the optional encrypted copy in this browser." }, "practice-ref": { is: "Commands for PowerShell, switches and routers, Linux and VMware, plus ports, terms, abbreviations and error messages.", done: 'Click a command and it is copied. A "Copied" message confirms it.', fix: "Nothing here runs a command. Commands marked CHANGE or WRITE alter something when you run them yourself. Switch rows marked Runs in Switch Lab work in the Switch Lab simulator in the mode shown; other rows are general reference." }, "osi-ref": { is: "A quick lookup for layers, protocols, ports and devices, plus a symptom guide that points at likely causes.", done: "Type a protocol, a port or a layer and read the card. The Symptoms tab ends in a short list of things to check.", fix: "Back and Start over restart the symptom guide. Nothing is saved." }, "dns-lab": { is: "Practice DNS lookups against an offline lab zone.", done: "A scenario is solved when you run the diagnostic query, press Check my diagnosis, and explain what was wrong (Walkthrough tab).", fix: "Reset zone to healthy restores the original records, and Undo brings your changes back." }, "routing-lab": { is: "Practice how routers pick a route, and fix missing routes and loops by adding or removing routes.", done: "When a scenario has a goal, the line under the page goal turns green once a packet is delivered. In the Walkthrough, run the lookup, press Check my diagnosis, then explain what was wrong.", fix: "Reset routes restores the original routing tables, and Undo brings your changes back." }, "fault-lab": { is: "Fix a broken network from a simulated switch console in three paths, Easy, Medium and Hard: ports, VLANs, trunks, routing, DNS and access lists.", done: "Check Goal passes, then you explain the fix. Hint gives a nudge when you are stuck.", fix: "Reset Lab restores the starting state, and asks first. Progress is saved in this browser. The three paths are independent, and each unlocks its lessons in order." }, "panos-lab": { is: "Learn a Palo Alto firewall step by step on a PAN-OS 11.x style CLI: zones, security policy, address objects, source NAT, session table, testing which rule matches, and commit. It is a simplified simulator and not affiliated with Palo Alto Networks.", done: "Each lesson has a list of objectives that tick off as you do them. When all are ticked the lesson is complete and saved on this device.", fix: "Reset lab puts the firewall back to its starting rules. All lessons goes back to the list." }, "vsphere-sandbox": { is: "Practice vSphere tasks in a simulated copy of the vSphere Client.", done: "Use Check progress in the lab manual, then Mark complete.", fix: "Exit to catalog leaves a lab. Restart walkthrough replays the guided steps." }, "log-sanitizer": { is: "Sanitize replaces IPs, hostnames, usernames and secrets with placeholders so a log can be shared. Restore puts the real values back into a reply. The Dictionary tab lists every replacement and lets you correct one.", done: "The green line under the Sanitize and Restore switch says Verification passed. Then Copy, or Copy for AI. Missed something? Select it and press Alt + R.", fix: "Clear empties the input box and leaves your original file alone. The session dictionary clears when you close the tab unless you Export it, and you are asked before leaving with one you have not exported. Passwords and keys you always want hidden go in Known secrets (More options, Detection settings, Advanced): they stay in the tab, are never shown again, and can be saved as an encrypted file to load next time." } }, HELP2 = { "script-repo": {"tips": ["Show code to read the script, then Copy script and paste into a PowerShell console. It defines Find-IPDevice and starts its prompt.", "A host that does not answer a probe is not proof that its address is available. Check DHCP and address records before assigning an address.", "Use an explicit CIDR such as -Target 10.10.20.0/23 when you know the subnet. A bare off-link IP assumes /24."], "rel": [["toolkit", "Calculate subnets and address ranges."], ["practice-ref", "Look up PowerShell and networking commands."]]}, "log-sanitizer": { "tips": ["Paste the log, press Sanitize, then copy the right box. The left box is your original.", "It matches patterns, so an unusual hostname or a secret written in plain sentences can slip through. Read the result and check the leak scan before you share it.", "Above 400,000 characters it stops updating as you type. Press Run Now.", "The Dictionary holds your real values. Keep it to yourself."], "rel": [["config-diff", "Compare two configs after you have hidden the private parts."]] }, "osi-ref": { "tips": ["Search takes a protocol, a port or a layer, such as arp, 3389 or layer 2.", "The Symptoms tab asks a few questions and ends with things to check. It points at likely causes and does not test your network."], "rel": [["ping-analyzer", "Paste ping or traceroute output to see where it breaks."]] }, "toolkit": { "tips": ["Enter a host address and a prefix or mask. The answer describes the whole subnet that address sits in, so 192.168.1.77/24 gives the network 192.168.1.0.", "A /31 shows 2 usable addresses (a point to point link) and a /32 shows 1 (a single host).", "ACLs use the wildcard mask. A /24 is 0.0.0.255."], "rel": [["topology-builder", "Draw the subnets you planned."], ["script-repo", "Copy IP Discovery to scan a subnet from your console."]] }, "practice-ref": { "tips": ["Pick Windows, Switch, Linux or VMware, then click a command to copy it. Nothing here runs. For Switch Lab, use the first Switch section and check the mode shown under each row.", "Commands marked WRITE change the device when you run them, so read them before you paste.", "Not sure if a switch is Dell or Cisco? Run show version and read the first lines."], "rel": [["ping-analyzer", "Read the output of ping and tracert."], ["toolkit", "Subnet math for the addresses you find."], ["script-repo", "Copy IP Discovery for Windows or RHEL."]] }, "config-diff": { "tips": ["It compares line by line, in order. A block that moved shows as removed in one place and added in another.", "Turn on Ignore whitespace, blank lines or case when only the formatting changed.", "Open a config in Log Sanitizer first if it holds passwords or addresses you plan to share."], "rel": [["log-sanitizer", "Hide passwords and addresses before you share a diff."]] }, "ping-analyzer": { "tips": ["Paste the whole output, including the first line. You can paste several results at once.", "One silent hop in the middle of a trace is often a router that ignores probes. Loss that continues on every hop after a point is the stronger sign.", "Slow (150 ms) and jump (50 ms) limits can be changed under More options."], "rel": [["fault-lab", "Practice fixing faults from a switch console."]] }, "topology-builder": { "tips": ["The quickest start is Import. Paste neighbor tables, routes or whole configs. Links are only drawn when the output shows them.", "Nothing is saved for you unless you turn on the encrypted copy, so export your diagram to keep it.", "One diagram holds up to 1,500 items and 4,000 links.", "The Rack view shows the same devices in racks, front and rear. Racks, patch panels and cables are typed in by hand, because discovery cannot see them. It holds up to 12 racks, 400 items and 1,200 cables.", "Power: on a device's Item tab set its watts and plug each power supply into a PDU outlet. The Power tab shows each PDU's load against its safe limit (80 percent of the breaker) and what would happen if one failed. You can also label patch panel ports, add notes, and give each rack a location.", "In the Rack view, select an item and press the Up or Down arrow to move it, or Delete to take it out. The Checks tab compares your cabling with the links in the diagram."], "rel": [["toolkit", "Work out subnets before you draw them."]] }, "dns-lab": { "tips": ["If this is your first time, start on the Walkthrough tab.", "Fix the zone, then run the same query again to see the answer change."], "rel": [["fault-lab", "Practice DNS faults on a switch or router console."]] }, "routing-lab": { "tips": ["If this is your first time, start on the Walkthrough tab.", "The router picks the longest matching prefix first. Administrative distance only decides between routes with the same prefix."], "rel": [["fault-lab", "Practice a missing static route on a console."]] }, "fault-lab": { "tips": ["Easy, Medium and Hard are separate paths. Each starts at its first lesson, and finishing a lesson unlocks the next one in the same path. Free practice has no goal and nothing locked.", "Check Goal tests your fix and Hint gives a nudge. Reset Lab starts over."], "rel": [["routing-lab", "Practice route selection by itself."], ["dns-lab", "Practice DNS lookups by itself."]] }, "panos-lab": { "tips": ["New to firewalls? Start at Lesson 1. Each lesson tells you exactly what to type.", "Type it for me puts the next command in the console, so you only press Enter."], "rel": [["fault-lab", "Practice access list faults on a switch console."]] }, "vsphere-sandbox": { "tips": ["Pick a lab and press Launch lab. The lab manual has Check progress and Mark complete.", "It copies how the vSphere Client looks for common tasks. It does not cover every feature of the real client."], "rel": [["practice-ref", "Look up ESXi and PowerCLI commands."]] } }, KIT_VER = "2.4.3", KIT_DATE = "2026-12-16", KIT_LOG = [["2.4.3", "Cheat Sheet search finds firewall and RHEL commands. Old Firewall Lab pins and links still work. Old Continue bar setting cleared. Repo tests check this file again."], ["2.4.2", "This list keeps the last 5 versions. Older ones stay in the notes at the top of the file."], ["2.4.1", "Home cards all the same size, 2, 3 or 4 a row; a short row sits half a card in, like bricks. Network Reference devices the same. Shortcut chips back in the header; the footer keeps the name, version and date."], ["2.4.0", "Bento layout like the budget app: home cards in a grid of 2, 4 or 6 columns that fills every row, a wider page on big screens, and grid layouts in Script Library, the Cheat Sheet reference tables and Network Reference devices. Colors unchanged."], ["2.3.2", "Switch Lab: Dell lessons 19 and 22 fixed, static routes with an exit interface, show ip route static and show ip route <address>. Topology Builder: no duplicate cable on import, invalid IP warning, help text and SVG export fixed. Small cleanups."]], byId = {};
+  var CATS = [{ id: "work", label: "Work Tools", one: "Tool", desc: "Everyday IT utilities and workflows." }, { id: "practice", label: "Practice & Training", one: "Practice lab", desc: "Simulated environments for troubleshooting and skill development." }], TOOLS = [{ id: "log-sanitizer", cat: "work", hasHeader: true, title: "Log Sanitizer", focus: "#rawInput", kw: "censor obfuscate hide sensitive redact mask scrub anonymize sanitize restore dictionary secrets passwords tokens ip addresses hostnames usernames paste ticket vendor case ai chat privacy", desc: "Hide IPs, passwords and usernames in a log before you share it." }, { id: "osi-ref", cat: "work", tag: "Reference", hasHeader: true, data: true, title: "Network Reference", focus: "#q", kw: "osi & network reference tcp ip model osi layer layers protocol protocols port ports device devices lookup arp icmp tcp udp vlan symptoms troubleshoot troubleshooting outage down fix diagnose decision tree no internet slow wifi vpn voip dns wan", desc: "Look up layers, protocols and ports, or find the likely cause of an outage." }, { id: "toolkit", cat: "work", hasHeader: true, title: "Network Calculator", focus: "#ipAddr", kw: "netmask broadcast usable hosts host range subnet ipv6 eui-64 slaac cidr vlsm mask wildcard acl converter binary hex hash checksum bandwidth transfer time supernet summarize overlap conflict ip calculator range split equal subnets prefix table cidr range", desc: "Subnet, IPv6, VLSM, split and ACL wildcard math, plus converters." }, { id: "practice-ref", cat: "work", tag: "Reference", hasHeader: true, data: true, title: "Cheat Sheet", focus: "#sheetSearch", kw: "cheatsheet show running-config get-netipaddress netstat nslookup powershell windows pc ssh test-netconnection ping tracert resolve-dnsname ipconfig cli commands cisco ios dell os10 juniper junos linux vmware esxi powercli show command reference switch ports protocols port numbers terms glossary abbreviations errors messages copy", desc: "Copy-ready commands, plus ports, terms and error messages." }, { id: "config-diff", cat: "work", hasHeader: true, title: "Config Compare", focus: "#cdBefore", kw: "config diff compare files winmerge diff difference changes before after configuration config running startup backup added removed changed", desc: "Compare two configs and see what changed." }, { id: "ping-analyzer", cat: "work", hasHeader: true, title: "Connectivity Analyzer", focus: "#paInput", kw: "ping traceroute analyzer ping traceroute tracert latency packet loss timeout hop rtt trace route analyze output paste mtr pathping winmtr test-netconnection test-connection powershell", desc: "Paste ping, traceroute, mtr or pathping output and spot loss and slow hops." }, { id: "topology-builder", cat: "work", hasHeader: true, title: "Topology Builder", kw: "network topology builder diagram draw network map topology visio drawio draw.io diagrams.net png svg json csv export inventory devices links interfaces vlan mac zones", desc: "Draw a network diagram, or build one from device output. Export PNG, SVG, draw.io, JSON or CSV." }, { id: "script-repo", cat: "work", hasHeader: true, title: "Script Library", focus: "#btnCopy", kw: "script repository powershell script scripts ip discovery find-ipdevice subnet scan used ips free ips arp icmp mac vendor lab ops paste console rhel bash linux", desc: "Copy IP Discovery for Windows PowerShell or RHEL. Paste into your own console; this file does not run the scan." }, { id: "scratchpad", cat: "work", hasHeader: true, title: "NetOps Scratchpad", focus: "#spNotes", kw: "scratchpad notepad notes paste clipboard ip vlan ticket snippet command scratch pad temporary memo values", desc: "Temporary notes, IPs, and command snippets." }, { id: "dns-lab", cat: "practice", hasHeader: true, title: "DNS Lab (Domain Name System)", kw: "dns dig nslookup records mx cname ptr srv nxdomain servfail reverse lookup ldap resolver zone simulation practice", desc: "Practice DNS lookups and fix broken zones." }, { id: "routing-lab", cat: "practice", hasHeader: true, title: "Routing Lab", kw: "routing bgp ospf route table longest prefix match path next hop ad metric loop static route add remove simulation practice", desc: "Practice how routers pick a route, and fix routing problems." }, { id: "panos-lab", cat: "practice", hasHeader: true, title: "Firewall Lab", kw: "firewall lab palo alto paloalto pan-os panos pa firewall security policy rulebase rule zone trust untrust dmz commit candidate running test security-policy-match configure app-id application service address object nat session log-end lesson cli beginner practice", desc: "Learn firewalls in short guided lessons, with PAN-OS 11.x style commands on a simulated Palo Alto firewall. Zones, policy, objects, NAT, sessions." }, { id: "fault-lab", cat: "practice", hasHeader: true, title: "Switch Lab", kw: "network fault lab fault lab ccna practice fault troubleshoot lesson easy medium hard lab cisco dell os10 console cli switch vlan trunk lacp stp duplicate ip dns acl access list interactive simulation free practice sandbox", desc: "Fix broken networks from a practice switch console in three paths, Easy, Medium and Hard, or practise freely." }, { id: "vsphere-sandbox", cat: "practice", title: "vSphere Sandbox", kw: "vmware vsphere esxi vcenter vm virtual machine vmotion datastore host cluster snapshot simulation practice", desc: "Practice vSphere tasks in a safe offline copy." }], ALIAS = { troubleshoot: { id: "osi-ref", arg: { tab: "symptoms" } }, "firewall-lab": { id: "panos-lab" } }, SIM = { "dns-lab": 1, "routing-lab": 1, "panos-lab": 1, "fault-lab": 1, "vsphere-sandbox": 1 }, HELP = { "script-repo": {"is": "A library of PowerShell scripts to copy, inspect and run in your own console.", "done": "Copy script puts the complete script on the clipboard. Show code lets you read it first.", "fix": "If copying fails, the code is shown so you can select it and press Ctrl+C. The browser does not execute scripts. IP Discovery sends probes only when you run the copied PowerShell script."}, toolkit: { is: "Subnet, VLSM, supernet, split, range-to-CIDR, conflict, ACL, bandwidth and hash calculators, plus converters and a prefix table.", done: "The answer appears in the panel beside the inputs, and Copy puts it on the clipboard.", fix: "Clear empties the current calculator. A bad address or prefix says what to enter. Nothing is saved or sent anywhere." }, "config-diff": { is: "Compares a before and an after configuration and shows what was added, removed or changed.", done: "The summary at the top counts added, removed and changed lines. Copy results puts the differences on the clipboard.", fix: "Clear empties both boxes. Swap trades them. Nothing is sent anywhere and nothing is saved." }, "ping-analyzer": { is: "Reads pasted ping or traceroute output and summarizes loss, latency and slow or silent hops.", done: "The summary shows the packets, loss and round-trip times, or each hop of the trace, with observations.", fix: "It only reads text you paste and runs nothing. A silent hop is a hint, not proof of a fault." }, "topology-builder": { is: "Draw a network diagram, give each device and cable its details, and export it.", done: "Export, then Diagram file (JSON) saves an encrypted copy that Import, then Open a saved diagram opens again. The PNG, SVG and draw.io files are for documents. The CSV lists are encrypted too; open one in Topology Builder to get the plain CSV for Excel.", fix: "Undo and Redo work (Ctrl + Z, add Shift to redo), and Clear all can be undone. You are asked before leaving a diagram you have not exported. Nothing is saved automatically unless you turn on the optional encrypted copy in this browser." }, "practice-ref": { is: "Commands for PowerShell, switches and routers, Linux and VMware, plus ports, terms, abbreviations and error messages.", done: 'Click a command and it is copied. A "Copied" message confirms it.', fix: "Nothing here runs a command. Commands marked CHANGE or WRITE alter something when you run them yourself. Switch rows marked Runs in Switch Lab work in the Switch Lab simulator in the mode shown; other rows are general reference." }, "osi-ref": { is: "A quick lookup for layers, protocols, ports and devices, plus a symptom guide that points at likely causes.", done: "Type a protocol, a port or a layer and read the card. The Symptoms tab ends in a short list of things to check.", fix: "Back and Start over restart the symptom guide. Nothing is saved." }, "dns-lab": { is: "Practice DNS lookups against an offline lab zone.", done: "A scenario is solved when you run the diagnostic query, press Check my diagnosis, and explain what was wrong (Walkthrough tab).", fix: "Reset zone to healthy restores the original records, and Undo brings your changes back." }, "routing-lab": { is: "Practice how routers pick a route, and fix missing routes and loops by adding or removing routes.", done: "When a scenario has a goal, the line under the page goal turns green once a packet is delivered. In the Walkthrough, run the lookup, press Check my diagnosis, then explain what was wrong.", fix: "Reset routes restores the original routing tables, and Undo brings your changes back." }, "fault-lab": { is: "Fix a broken network from a simulated switch console in three paths, Easy, Medium and Hard: ports, VLANs, trunks, routing, DNS and access lists.", done: "Check Goal passes, then you explain the fix. Hint gives a nudge when you are stuck.", fix: "Reset Lab restores the starting state, and asks first. Progress is saved in this browser. The three paths are independent, and each unlocks its lessons in order." }, "panos-lab": { is: "Learn a Palo Alto firewall step by step on a PAN-OS 11.x style CLI: zones, security policy, address objects, source NAT, session table, testing which rule matches, and commit. It is a simplified simulator and not affiliated with Palo Alto Networks.", done: "Each lesson has a list of objectives that tick off as you do them. When all are ticked the lesson is complete and saved on this device.", fix: "Reset lab puts the firewall back to its starting rules. All lessons goes back to the list." }, "vsphere-sandbox": { is: "Practice vSphere tasks in a simulated copy of the vSphere Client.", done: "Use Check progress in the lab manual, then Mark complete.", fix: "Exit to catalog leaves a lab. Restart walkthrough replays the guided steps." }, "log-sanitizer": { is: "Sanitize replaces IPs, hostnames, usernames and secrets with placeholders so a log can be shared. Restore puts the real values back into a reply. The Dictionary tab lists every replacement and lets you correct one.", done: "The green line under the Sanitize and Restore switch says Verification passed. Then Copy, or Copy for AI. Missed something? Select it and press Alt + R.", fix: "Clear empties the input box and leaves your original file alone. The session dictionary clears when you close the tab unless you Export it, and you are asked before leaving with one you have not exported. Passwords and keys you always want hidden go in Known secrets (More options, Detection settings, Advanced): they stay in the tab, are never shown again, and can be saved as an encrypted file to load next time." }, "scratchpad": { is: "A temporary notepad for this open page: notes, IPs, VLANs, ticket numbers and command snippets. The workshop does not save them.", done: "Copy selection or Copy all puts text on the clipboard. Copied appears only when that succeeds. Quick Values hold label and value pairs you can copy one at a time.", fix: "Reload or close the tab discards everything. Copy what you need first. Clear asks before wiping the notes. If Copy does nothing, select the text and press Ctrl+C. Do not store passwords here." } }, HELP2 = { "scratchpad": {"tips": ["Notes stay while you switch to another tool and back. They are gone if you reload, close the tab, or open this file again.", "Send selection to Log Sanitizer or Config Compare moves the selected text in memory. It never puts the text in the address bar. Occupied fields ask before replacing.", "Download writes a .txt file to your Downloads folder. It does not change this HTML file or the shared drive.", "Do not store passwords here. The workshop does not save notes, but the browser or OS may keep clipboard or memory copies it controls."], "rel": [["log-sanitizer", "Sanitize a log before you share it."], ["config-diff", "Compare two configs."]]}, "script-repo": {"tips": ["Show code to read the script, then Copy script and paste into a PowerShell console. It defines Find-IPDevice and starts its prompt.", "A host that does not answer a probe is not proof that its address is available. Check DHCP and address records before assigning an address.", "Use an explicit CIDR such as -Target 10.10.20.0/23 when you know the subnet. A bare off-link IP assumes /24."], "rel": [["toolkit", "Calculate subnets and address ranges."], ["practice-ref", "Look up PowerShell and networking commands."]]}, "log-sanitizer": { "tips": ["Paste the log, press Sanitize, then copy the right box. The left box is your original.", "It matches patterns, so an unusual hostname or a secret written in plain sentences can slip through. Read the result and check the leak scan before you share it.", "Above 400,000 characters it stops updating as you type. Press Run Now.", "The Dictionary holds your real values. Keep it to yourself."], "rel": [["config-diff", "Compare two configs after you have hidden the private parts."]] }, "osi-ref": { "tips": ["Search takes a protocol, a port or a layer, such as arp, 3389 or layer 2.", "The Symptoms tab asks a few questions and ends with things to check. It points at likely causes and does not test your network."], "rel": [["ping-analyzer", "Paste ping or traceroute output to see where it breaks."]] }, "toolkit": { "tips": ["Enter a host address and a prefix or mask. The answer describes the whole subnet that address sits in, so 192.168.1.77/24 gives the network 192.168.1.0.", "A /31 shows 2 usable addresses (a point to point link) and a /32 shows 1 (a single host).", "ACLs use the wildcard mask. A /24 is 0.0.0.255."], "rel": [["topology-builder", "Draw the subnets you planned."], ["script-repo", "Copy IP Discovery to scan a subnet from your console."]] }, "practice-ref": { "tips": ["Pick Windows, Switch, Linux or VMware, then click a command to copy it. Nothing here runs. For Switch Lab, use the first Switch section and check the mode shown under each row.", "Commands marked WRITE change the device when you run them, so read them before you paste.", "Not sure if a switch is Dell or Cisco? Run show version and read the first lines."], "rel": [["ping-analyzer", "Read the output of ping and tracert."], ["toolkit", "Subnet math for the addresses you find."], ["script-repo", "Copy IP Discovery for Windows or RHEL."]] }, "config-diff": { "tips": ["It compares line by line, in order. A block that moved shows as removed in one place and added in another.", "Turn on Ignore whitespace, blank lines or case when only the formatting changed.", "Open a config in Log Sanitizer first if it holds passwords or addresses you plan to share."], "rel": [["log-sanitizer", "Hide passwords and addresses before you share a diff."]] }, "ping-analyzer": { "tips": ["Paste the whole output, including the first line. You can paste several results at once.", "One silent hop in the middle of a trace is often a router that ignores probes. Loss that continues on every hop after a point is the stronger sign.", "Slow (150 ms) and jump (50 ms) limits can be changed under More options."], "rel": [["fault-lab", "Practice fixing faults from a switch console."]] }, "topology-builder": { "tips": ["The quickest start is Import. Paste neighbor tables, routes or whole configs. Links are only drawn when the output shows them.", "Nothing is saved for you unless you turn on the encrypted copy, so export your diagram to keep it.", "One diagram holds up to 1,500 items and 4,000 links.", "The Rack view shows the same devices in racks, front and rear. Racks, patch panels and cables are typed in by hand, because discovery cannot see them. It holds up to 12 racks, 400 items and 1,200 cables.", "Power: on a device's Item tab set its watts and plug each power supply into a PDU outlet. The Power tab shows each PDU's load against its safe limit (80 percent of the breaker) and what would happen if one failed. You can also label patch panel ports, add notes, and give each rack a location.", "In the Rack view, select an item and press the Up or Down arrow to move it, or Delete to take it out. The Checks tab compares your cabling with the links in the diagram."], "rel": [["toolkit", "Work out subnets before you draw them."]] }, "dns-lab": { "tips": ["If this is your first time, start on the Walkthrough tab.", "Fix the zone, then run the same query again to see the answer change."], "rel": [["fault-lab", "Practice DNS faults on a switch or router console."]] }, "routing-lab": { "tips": ["If this is your first time, start on the Walkthrough tab.", "The router picks the longest matching prefix first. Administrative distance only decides between routes with the same prefix."], "rel": [["fault-lab", "Practice a missing static route on a console."]] }, "fault-lab": { "tips": ["Easy, Medium and Hard are separate paths. Each starts at its first lesson, and finishing a lesson unlocks the next one in the same path. Free practice has no goal and nothing locked.", "Check Goal tests your fix and Hint gives a nudge. Reset Lab starts over."], "rel": [["routing-lab", "Practice route selection by itself."], ["dns-lab", "Practice DNS lookups by itself."]] }, "panos-lab": { "tips": ["New to firewalls? Start at Lesson 1. Each lesson tells you exactly what to type.", "Type it for me puts the next command in the console, so you only press Enter."], "rel": [["fault-lab", "Practice access list faults on a switch console."]] }, "vsphere-sandbox": { "tips": ["Pick a lab and press Launch lab. The lab manual has Check progress and Mark complete.", "It copies how the vSphere Client looks for common tasks. It does not cover every feature of the real client."], "rel": [["practice-ref", "Look up ESXi and PowerCLI commands."]] } }, KIT_VER = "2.5.3", KIT_DATE = "2026-12-18", KIT_LOG = [["2.5.3", "Tools use the hub type size, 38px controls, and a 1200px work column. Home is unchanged. vSphere Client and Topology canvas stay full-bleed."], ["2.5.0", "NetOps Scratchpad: temporary notes and Quick Values for this open page only. Copy, Find, wrap, optional text download. Send a selection to Log Sanitizer or Config Compare."], ["2.4.4", "Help no longer labels practice labs as simulations. Unused simulation toast CSS and no-op removed."], ["2.4.3", "Cheat Sheet search finds firewall and RHEL commands. Old Firewall Lab pins and links still work. Old Continue bar setting cleared. Repo tests check this file again."], ["2.4.2", "This list keeps the last 5 versions. Older ones stay in the notes at the top of the file."]], byId = {};
+  window.__kitScratch = { notes: "", values: [] };
+  var kitHandoff = null;
+  function scratchHeld() {
+    try {
+      var s = window.__kitScratch;
+      if (!s) return false;
+      if (String(s.notes || "")) return true;
+      var v = s.values;
+      if (!v || !v.length) return false;
+      for (var i = 0; i < v.length; i++) {
+        if ((v[i].label && String(v[i].label)) || (v[i].value && String(v[i].value))) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function sendHandoff(to, field, text) {
+    if (!byId[to] || text == null || text === "") return;
+    kitHandoff = { to: to, field: field || "", text: String(text) };
+    openTool(to);
+  }
+  function applyHandoff(id, w) {
+    var h = kitHandoff;
+    if (!h || h.to !== id || !w || !w.document) return;
+    kitHandoff = null;
+    var d = w.document;
+    try {
+      if (id === "log-sanitizer") {
+        var ta = d.getElementById("rawInput");
+        if (!ta) return;
+        if (ta.value && !w.confirm("Replace the Log Sanitizer input with the selection from Scratchpad?")) return;
+        ta.value = h.text;
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        if (typeof w.onRawInput === "function") w.onRawInput();
+      } else if (id === "config-diff") {
+        var elId = h.field === "after" ? "cdAfter" : "cdBefore";
+        var ta2 = d.getElementById(elId);
+        if (!ta2) return;
+        var side = h.field === "after" ? "After" : "Before";
+        if (ta2.value && !w.confirm("Replace Config Compare " + side + " with the selection from Scratchpad?")) return;
+        ta2.value = h.text;
+        ta2.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    } catch (e) {}
+  }
   TOOLS.sort(function(a, b) {
     var x = a.title.toLowerCase(), y = b.title.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
@@ -54215,7 +54738,7 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
   }
   function showHub() {
     var left = current;
-    current = null, currentKey = "", clearTimeout(loadTimer), hideSimNotice(), frame && (frame.remove(), frame = null), $("workspace").hidden = true, $("hubView").hidden = false, document.body.classList.remove("in-tool"), hubShow(), window.scrollTo(0, left ? hubScroll : 0);
+    current = null, currentKey = "", clearTimeout(loadTimer), frame && (frame.remove(), frame = null), $("workspace").hidden = true, $("hubView").hidden = false, document.body.classList.remove("in-tool"), hubShow(), window.scrollTo(0, left ? hubScroll : 0);
     var link = left && $("hubView").querySelector('a[href="#' + left + '"], a[href^="#' + left + '?"]');
     link && (link.focus({ preventScroll: true }), link.scrollIntoView({ block: "nearest" })), announce("All tools", false);
   }
@@ -54251,16 +54774,9 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
       }), box.appendChild(h), box.appendChild(b);
     }
   }
-  var simTimer = null;
-  function hideSimNotice() {
-    clearTimeout(simTimer);
-  }
-  function showSimNotice() {
-    hideSimNotice();
-  }
   function mountFrame(id, arg) {
     var t = byId[id];
-    hideSimNotice(), clearTimeout(loadTimer), frame && (frame.remove(), frame = null), $("wsError").hidden = true, $("wsLoading").hidden = false, $("wsLoadingText").textContent = "Opening " + t.title + "\u2026";
+    clearTimeout(loadTimer), frame && (frame.remove(), frame = null), $("wsError").hidden = true, $("wsLoading").hidden = false, $("wsLoadingText").textContent = "Opening " + t.title + "\u2026";
     var html = buildDoc(id, arg);
     if (!html) {
       showError(t, "Its content is missing from this file.");
@@ -54273,7 +54789,7 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
         var d = frameDoc();
         d && d.addEventListener("keydown", onKey, true), d && t.hasHeader && decorateHeader(d, id), d && id === "vsphere-sandbox" && (d.addEventListener("kit:clientmode", function(event) {
           syncVsphereHeader(event.detail && event.detail.mode || "vs80");
-        }), syncVsphereHeader(d.body.dataset.client || "vs80")), SIM[id] && showSimNotice();
+        }), syncVsphereHeader(d.body.dataset.client || "vs80"));
         try {
           if (f.contentWindow.focus(), !arg && t.focus && d && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) {
             var el = d.querySelector(t.focus);
@@ -54281,6 +54797,9 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
           }
         } catch {
         }
+        try {
+          applyHandoff(id, f.contentWindow);
+        } catch (e) {}
         announce("Opened " + t.title + ". Press Ctrl + K to search.", false);
       }
     }), f.srcdoc = html, frame = f, $("wsStage").appendChild(f), loadTimer = setTimeout(function() {
@@ -54402,8 +54921,8 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
   }
   function fillHelp() {
     var t = current && byId[current], h = current && HELP[current], out = "";
-    if ($("helpTitle").textContent = t ? "Help: " + t.title : "Help", t && SIM[current] && (out += '<p class="help-sim"><b>SIMULATION.</b> Nothing here changes a real network, device or server.</p>'), h ? (out += "<h3>What this is</h3><p></p><h3>What done looks like</h3><p></p><h3>If something goes wrong</h3><p></p>", tourButton() && (out += '<div class="help-tour"><button type="button" class="ws-btn" id="helpTour">Take the guided tour</button><span>Optional. Skip it any time.</span></div>')) : out += "<h3>Finding things</h3><p>Pick a tool on the home screen, or press Ctrl + K from anywhere to search tools, ports, commands, terms and error messages. The practice labs are simulations.</p>" + (current ? "" : "<h3>Keyboard on the home screen</h3><p>The arrow keys move between tool cards, following the layout. Enter opens the selected tool. Ctrl + S pins or unpins it. Tab still reaches each star button, and Space or Enter on a star toggles it.</p>"), $("helpTool").innerHTML = out, h) {
-      var ps = $("helpTool").querySelectorAll("p:not(.help-sim)");
+    if ($("helpTitle").textContent = t ? "Help: " + t.title : "Help", h ? (out += "<h3>What this is</h3><p></p><h3>What done looks like</h3><p></p><h3>If something goes wrong</h3><p></p>", tourButton() && (out += '<div class="help-tour"><button type="button" class="ws-btn" id="helpTour">Take the guided tour</button><span>Optional. Skip it any time.</span></div>')) : out += "<h3>Finding things</h3><p>Pick a tool on the home screen, or press Ctrl + K from anywhere to search tools, ports, commands, terms and error messages.</p>" + (current ? "" : "<h3>Keyboard on the home screen</h3><p>The arrow keys move between tool cards, following the layout. Enter opens the selected tool. Ctrl + S pins or unpins it. Tab still reaches each star button, and Space or Enter on a star toggles it.</p>"), $("helpTool").innerHTML = out, h) {
+      var ps = $("helpTool").querySelectorAll("p");
       ps[0].textContent = h.is, ps[1].textContent = h.done, ps[2].textContent = h.fix;
     }
     if (current) {
@@ -54612,10 +55131,10 @@ body{min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;backgro
   }), $("swHelp").addEventListener("click", openHelp), $("brandHome").addEventListener("click", function(e) {
     e.preventDefault(), location.hash ? location.hash = "" : route();
   }), window.addEventListener("hashchange", routeEvent), window.addEventListener("popstate", routeEvent), window.addEventListener("beforeunload", function(e) {
-    dirty() && (e.preventDefault(), e.returnValue = "");
+    (dirty() || scratchHeld()) && (e.preventDefault(), e.returnValue = "");
   }), window.__kitOpen = function(id, arg) {
     openTool(id, arg);
-  }, window.__kitHub = { tools: TOOLS, help: HELP, help2: HELP2, sim: SIM, cats: CATS, alias: ALIAS, ver: KIT_VER, log: KIT_LOG, build: buildDoc, theme: function() {
+  }, window.__kitHub = { tools: TOOLS, help: HELP, help2: HELP2, sim: SIM, cats: CATS, alias: ALIAS, ver: KIT_VER, log: KIT_LOG, build: buildDoc, sendHandoff: sendHandoff, theme: function() {
     return theme;
   } }, $("bootNotice").hidden = true, browserOk() || ($("compat").hidden = false), $("kitLogo").src = KIT_ICON, $("wsLogo").src = KIT_ICON;
   function paintTheme() {
