@@ -2,7 +2,7 @@ name: Check scripts
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-lk1n0s]
   pull_request:
 
 jobs:
